@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
-import { X, ChevronDown, LoaderCircle, type LucideIcon } from 'lucide-react';
+import { HeartSpinner, MoshLogo } from './mosh/brand';
+import { useTheme } from './theme';
+import { LoaderCircle } from 'lucide-react';
+import { X, ChevronDown, type StudioIcon } from './icons';
 
 export function Logo() {
+  if (useTheme().theme === 'mosh') return <MoshLogo />;
   return (
     <span className="wordmark">
       <Image src="/icon.svg" width={36} height={36} unoptimized alt="" />
@@ -16,7 +20,7 @@ export function IconButton({
   label,
   active,
   ...props
-}: { icon: LucideIcon; label: string; active?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: { icon: StudioIcon; label: string; active?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
@@ -25,7 +29,7 @@ export function IconButton({
       aria-label={label}
       {...props}
     >
-      <Icon size={18} />
+      <Icon size={18} filled={active} />
     </button>
   );
 }
@@ -113,6 +117,7 @@ export function Control<T extends string>({
 }
 
 export function Spinner() {
+  if (useTheme().theme === 'mosh') return <HeartSpinner />;
   return <LoaderCircle aria-hidden size={18} className="spin" />;
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from './icons';
 import { Logo, Spinner } from './primitives';
+import { ThemeSwitch } from './theme-switch';
 import { message, unlock } from '@/lib/client';
 
 export function Gate({ setup, error, onReload }: { setup: boolean; error?: string; onReload: () => void }) {
@@ -8,6 +9,7 @@ export function Gate({ setup, error, onReload }: { setup: boolean; error?: strin
   const [checking, setChecking] = useState(false);
   return (
     <main className="gate">
+      <ThemeSwitch />
       <div className="gate-card">
         <Logo />
         {setup || error ? (

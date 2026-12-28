@@ -11,7 +11,7 @@ import {
   Search,
   Server,
   ShieldCheck,
-} from 'lucide-react';
+} from './icons';
 import { providerIds, providers, supportsKind, offersFor, type Provider } from '@/lib/catalog';
 import { outputKind, type Settings, type Session } from '@/lib/studio';
 import type { TabKeys } from '@/lib/client';

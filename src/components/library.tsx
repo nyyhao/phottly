@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Clapperboard, Download, Heart, Images, Search, Trash2, TriangleAlert } from 'lucide-react';
+import { Clapperboard, Download, Heart, Images, Search, Trash2, TriangleAlert } from './icons';
 import Image from 'next/image';
 import { fileUrl, isPending, modes, type Job } from '@/lib/studio';
 import { modelLabel, providers } from '@/lib/catalog';
 import { IconButton, Spinner } from './primitives';
+import { BarbedHeart } from './mosh/brand';
+import { useTheme } from './theme';
 
 export function Thumbnail({ job }: { job: Job }) {
   if (isPending(job))
@@ -67,6 +69,7 @@ export function ImageLibrary({
   onCreate: () => void;
 }) {
   const [query, search] = useState('');
+  const { theme } = useTheme();
   const [filter, choose] = useState('All');
   const filtered = jobs.filter((job) => {
     const { mode, model, provider, prompt } = job.settings;
@@ -110,7 +113,7 @@ export function ImageLibrary({
       </div>
       {!filtered.length ? (
         <div className="empty-library">
-          <Images size={35} strokeWidth={1.5} />
+          {theme === 'mosh' ? <BarbedHeart /> : <Images size={35} strokeWidth={1.5} />}
           <h2>
             {loadError
               ? 'Could not load library'

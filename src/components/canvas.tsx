@@ -18,11 +18,13 @@ import {
   Trash2,
   TriangleAlert,
   X,
-} from 'lucide-react';
+} from './icons';
 import { fileUrl, isPending, modes, type Job, type Mode } from '@/lib/studio';
 import { automaticRatio, modelLabel, providers } from '@/lib/catalog';
 import { IconButton, LocalPhoto, Modal, Spinner } from './primitives';
 import { DownloadButton, Thumbnail } from './library';
+import { MoshCanvasHeading } from './mosh/brand';
+import { useTheme } from './theme';
 
 function Output({ job }: { job: Job }) {
   if (job.mime === 'video/mp4')
@@ -147,12 +149,19 @@ function Lightbox({ job, onClose }: { job: Job; onClose: () => void }) {
 
 function EmptyCanvas({ upload, mode }: { upload: () => void; mode: Mode }) {
   const video = mode === 'video';
+  const { theme } = useTheme();
   return (
     <div className="empty-canvas">
-      <div className="iris">
-        <Image src="/iris.webp" unoptimized priority alt="" width={300} height={300} />
-      </div>
-      <h2>Your canvas is ready</h2>
+      {theme === 'mosh' ? (
+        <MoshCanvasHeading />
+      ) : (
+        <>
+          <div className="iris">
+            <Image src="/iris.webp" unoptimized priority alt="" width={300} height={300} />
+          </div>
+          <h2>Your canvas is ready</h2>
+        </>
+      )}
       <p>
         {video
           ? 'Describe a video or add a starting frame.'

@@ -8,12 +8,10 @@ import {
   ImagePlus,
   LayoutGrid,
   LockKeyhole,
-  Moon,
   MoreHorizontal,
   PanelsTopLeft,
-  Sun,
   X,
-} from 'lucide-react';
+} from './icons';
 import { providerIds, providers, supportsKind, type Provider } from '@/lib/catalog';
 import { ApiError, createBatch, getSession, lock, message, type TabKeys } from '@/lib/client';
 import {
@@ -41,6 +39,7 @@ import { Gate } from './gate';
 import { ImageLibrary } from './library';
 import { IconButton, Logo, Modal, Spinner } from './primitives';
 import { useLibrary } from './use-library';
+import { ThemeSwitch } from './theme-switch';
 
 type Dialog = 'connections' | 'model' | 'help' | 'delete' | 'reset' | null;
 type View = 'studio' | 'library';
@@ -61,8 +60,6 @@ function Header({
   change,
   settings,
   help,
-  dark,
-  theme,
   logout,
   connected,
 }: {
@@ -70,8 +67,6 @@ function Header({
   change: (view: View) => void;
   settings: () => void;
   help: () => void;
-  dark: boolean;
-  theme: () => void;
   logout?: () => void;
   connected: boolean;
 }) {
@@ -91,11 +86,7 @@ function Header({
       </nav>
       <div className="utilities">
         <IconButton icon={CircleHelp} label="Help" onClick={help} />
-        <IconButton
-          icon={dark ? Sun : Moon}
-          label={dark ? 'Use light theme' : 'Use dark theme'}
-          onClick={theme}
-        />
+        <ThemeSwitch />
         <span className="divider" />
         <button className="secondary connections" aria-label="Connections" onClick={settings}>
           <Cable size={17} />
@@ -113,16 +104,11 @@ function Header({
       </div>
       {menu && (
         <Modal title="Studio options" onClose={() => showMenu(false)}>
+          <div className="mobile-themes">
+            <span className="label">Theme</span>
+            <ThemeSwitch onSelect={() => showMenu(false)} />
+          </div>
           <div className="connection-list">
-            <button
-              onClick={() => {
-                theme();
-                showMenu(false);
-              }}
-            >
-              {dark ? 'Use light theme' : 'Use dark theme'}
-              {dark ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
             <button
               onClick={() => {
                 showMenu(false);
@@ -183,13 +169,6 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
   const [dialog, open] = useState<Dialog>(null);
   const [keyProvider, setKeyProvider] = useState<Provider>();
   const [deleting, setDeleting] = useState<Job>();
-  const [dark, setDark] = useState(() => {
-    try {
-      return localStorage.getItem('phottly.theme') === 'dark';
-    } catch {
-      return false;
-    }
-  });
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -207,12 +186,11 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
 
   useEffect(() => {
     try {
-      localStorage.setItem('phottly.theme', dark ? 'dark' : 'light');
       localStorage.setItem('phottly.controls', JSON.stringify({ ...settings, prompt: '' }));
     } catch {
       /* Preferences are optional. */
     }
-  }, [dark, settings]);
+  }, [settings]);
   useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(''), 4800);
@@ -414,14 +392,12 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
     }
   }
   return (
-    <div className="workspace" data-theme={dark ? 'dark' : 'light'}>
+    <div className="workspace">
       <Header
         view={view}
         change={changeView}
         settings={() => connect()}
         help={() => open('help')}
-        dark={dark}
-        theme={() => setDark(!dark)}
         logout={session.password ? signOut : undefined}
         connected={connected.length > 0}
       />

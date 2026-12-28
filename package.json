@@ -24,6 +24,9 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "6.0.0",
     "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource-variable/rethink-sans": "6.0.0",
+    "@fontsource/pirata-one": "6.0.0",
+    "@phosphor-icons/react": "2.1.10",
     "ipaddr.js": "2.5.0",
     "lucide-react": "1.96.0",
     "next": "16.5.3",

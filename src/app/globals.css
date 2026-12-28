@@ -1,3 +1,5 @@
 @import './base.css';
 @import './workspace.css';
 @import './panels.css';
+@import './themes.css';
+@import '../components/mosh/mosh.css';

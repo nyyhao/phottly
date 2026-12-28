@@ -6,7 +6,9 @@
 !src/
 !src/**
 !public/
+!public/icon.svg
 !public/iris.webp
+!public/mosh.svg
 **/.env*
 **/*.pem
 **/*.key

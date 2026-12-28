@@ -14,8 +14,8 @@ import {
   Sparkles,
   WandSparkles,
   X,
-  type LucideIcon,
-} from 'lucide-react';
+  type StudioIcon,
+} from './icons';
 import { promptCapacity } from '@/lib/prompts';
 import { automaticRatio, durationsFor, providers, type Provider, type Ratio } from '@/lib/catalog';
 import {
@@ -34,7 +34,7 @@ import {
 import { Control, IconButton, LocalPhoto, Modal, Spinner } from './primitives';
 import { ModelMark } from './connections';
 
-const icons: Record<Mode, LucideIcon> = {
+const icons: Record<Mode, StudioIcon> = {
   free: WandSparkles,
   selfies: ScanFace,
   photoshoot: Aperture,

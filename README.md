@@ -4,7 +4,7 @@ A self-hosted AI photo and video studio. Choose a provider, write a prompt or br
 
 ![Phottly Studio with the six creation modes, prompt editor, model selector and canvas](docs/studio.webp)
 
-Phottly has a private library, light and dark themes, keyboard shortcuts, and a mobile layout. It works with **WaveSpeed, fal, Kie.ai, Replicate, PoYo, OpenAI, Google AI, Ideogram, Black Forest Labs, Runway, and xAI**. Bring one API key to get started. The studio is MIT licensed. Providers bill generation separately.
+Phottly has a private library, [three themes](#themes), keyboard shortcuts, and a mobile layout. It works with **WaveSpeed, fal, Kie.ai, Replicate, PoYo, OpenAI, Google AI, Ideogram, Black Forest Labs, Runway, and xAI**. Bring one API key to get started. The studio is MIT licensed. Providers bill generation separately.
 
 ## Run locally
 
@@ -36,6 +36,14 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). Development binds to loopback. Kee
 | Remix      | Reinterpret one image with subtle, balanced, or bold variation.                               |
 
 You can drag, paste, or upload JPEG, PNG, and WebP files. The studio validates and re-encodes references before sending them. Models differ in supported sizes, durations, and reference counts. See the [provider guide and model list](docs/providers.md).
+
+## Themes
+
+Choose **Light**, **Dark**, or **Mosh**, Phottly’s original pink-and-black design. Select the pink heart in the toolbar to try Mosh. On a phone, open **Studio options (⋯) → Theme → Mosh**. The theme switch is also available on the lock screen.
+
+Switching themes keeps your prompt and reference images in place. Your browser remembers the choice and shares it across open Phottly tabs.
+
+![Phottly in Mosh with the barbed heart wordmark, pink controls and black canvas](docs/mosh.webp)
 
 ## Run in production
 

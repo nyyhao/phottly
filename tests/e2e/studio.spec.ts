@@ -95,7 +95,7 @@ test('remembers controls while clearing tab credentials and drafts on reload', a
   await page.getByLabel('Upload reference images').setInputFiles('public/iris.webp');
   await expect(page.getByAltText('Source preview 1')).toBeVisible();
   await button(page, 'Use dark theme').click();
-  await expect(page.locator('.workspace')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const storage = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   expect(storage).not.toContain('browser-fixture');
   expect(storage).not.toContain('This draft');
@@ -105,7 +105,116 @@ test('remembers controls while clearing tab credentials and drafts on reload', a
   await expect(page.locator('#prompt')).toHaveValue('');
   await expect(button(page, 'Add key')).toBeVisible();
   await expect(page.getByAltText('Reference 1')).toHaveCount(0);
-  await expect(button(page, 'Use light theme')).toBeVisible();
+  await expect(button(page, 'Use dark theme')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Use light theme').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('switches Mosh across tabs and mobile without losing an active draft', async ({ page }) => {
+  const root = page.locator('html');
+  const favicon = page.locator('head link[rel="icon"]');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      throw new Error(`Blocked by ${event.violatedDirective}`);
+    });
+  });
+  await unlock(page);
+  await connect(page);
+  await button(page, 'Edit').click();
+  await page.locator('#prompt').fill('Warm up the light');
+  await page.getByLabel('Upload reference images').setInputFiles('public/iris.webp');
+  const other = await page.context().newPage();
+  await other.goto('/');
+  await button(other, 'Use Mosh theme').click();
+  await expect(root).toHaveAttribute('data-theme', 'mosh');
+  await expect(page.locator('.mosh-logo')).toBeVisible();
+  await expect(button(page, 'Use Mosh theme')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.submit')).toHaveCSS('background-color', 'rgb(255, 45, 155)');
+  await expect(favicon).toHaveAttribute('href', '/mosh.svg');
+  await expect(page.locator('#prompt')).toHaveValue('Warm up the light');
+  await expect(page.getByAltText('Source preview 1')).toBeVisible();
+  await expect(page.getByText('Provider rates apply')).toBeVisible();
+  await other.close();
+  await button(page, 'Lock studio').click();
+  await expect(page.locator('.gate .mosh-logo')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.gate .mosh-logo')).toBeVisible();
+  await expect(favicon).toHaveAttribute('href', '/mosh.svg');
+  await page.setViewportSize({ width: 320, height: 667 });
+  await unlock(page);
+  await expect(button(page, 'Edit')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#prompt')).toHaveValue('');
+  await expect(button(page, 'Add key')).toBeVisible();
+  await button(page, 'Studio options').click();
+  const options = page.getByRole('dialog', { name: 'Studio options' });
+  await expect(options.getByRole('button', { name: 'Use Mosh theme' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await button(page, 'Use light theme').click();
+  await expect(options).toBeHidden();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(favicon).toHaveAttribute('href', '/icon.svg');
+  await button(page, 'Studio options').click();
+  await button(page, 'Use Mosh theme').click();
+  await expect(root).toHaveAttribute('data-theme', 'mosh');
+  await expect(page.locator('.topbar .mosh-logo')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(errors).toEqual([]);
+});
+
+test('keeps the toolbar and Photoshoot shortcut readable at tablet width', async ({ page }) => {
+  await page.setViewportSize({ width: 741, height: 1024 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'platform', { value: 'Win32' });
+  });
+  await unlock(page);
+  await connect(page);
+  await button(page, 'Photoshoot').click();
+  await expect(button(page, 'Lock studio')).toBeInViewport({ ratio: 1 });
+  await button(page, 'Use Mosh theme').click();
+  await expect(button(page, 'Lock studio')).toBeInViewport({ ratio: 1 });
+  const shortcut = page.locator('.submit kbd');
+  await expect(shortcut).toBeVisible();
+  await expect(shortcut).toContainText('Ctrl');
+  const gap = await shortcut.evaluate(async (key) => {
+    await document.fonts.ready;
+    const caption = document.createRange();
+    caption.selectNodeContents(key.parentElement!);
+    caption.setEndBefore(key);
+    return key.getBoundingClientRect().left - caption.getBoundingClientRect().right;
+  });
+  expect(gap).toBeGreaterThan(0);
+});
+
+test('applies the saved theme before hydration and tolerates unavailable storage', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Use Mosh theme').click();
+  await page.route('**/_next/static/**/*.js*', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'mosh');
+  await expect(page.getByLabel('Opening studio')).toBeVisible();
+  await page.unrouteAll();
+  await page.evaluate(() => localStorage.setItem('phottly.theme', 'unrecognized'));
+  await page.reload();
+  await expect(button(page, 'Use light theme')).toHaveAttribute('aria-pressed', 'true');
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage unavailable', 'SecurityError');
+      },
+    });
+  });
+  await page.reload();
+  await button(page, 'Use Mosh theme').click();
+  await expect(page.locator('.gate .mosh-logo')).toBeVisible();
+  await page.getByLabel('Studio password').fill(password);
+  await button(page, 'Unlock studio').click();
+  await expect(page.locator('.empty-canvas .mosh-circled')).toBeVisible();
 });
 
 test('creates an image, downloads, favorites, reuses, animates, searches and deletes', async ({ page }) => {
@@ -122,6 +231,8 @@ test('creates an image, downloads, favorites, reuses, animates, searches and del
   await expect.poll(() => output.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBe(256);
   const imageURL = await output.getAttribute('src');
   expect(imageURL).toMatch(/^\/api\/jobs\/.+\/file$/);
+  await button(page, 'Use Mosh theme').click();
+  await expect(output).toHaveAttribute('src', imageURL!);
   await button(page, 'Add favorite').click();
   await expect(button(page, 'Remove favorite')).toBeVisible();
   await button(page, 'Generation details').click();
@@ -162,6 +273,7 @@ test('creates an image, downloads, favorites, reuses, animates, searches and del
   await button(page, 'Delete').click();
   await button(page, 'Delete item').click();
   await expect(page.getByText('Your library is empty')).toBeVisible();
+  await expect(page.locator('.empty-library .barbed-heart')).toBeVisible();
   expect((await page.request.get(imageURL!)).status()).toBe(404);
   expect(errors).toEqual([]);
 });

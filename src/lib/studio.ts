@@ -12,6 +12,9 @@ import {
   type Ratio,
 } from './catalog';
 
+// Skip Zod's dynamic code probe under the studio's browser script policy.
+if (typeof window !== 'undefined') z.config({ jitless: true });
+
 export const modes = {
   free: { label: 'Free mode', hint: 'Describe the image you want to make…', reference: 'Reference images' },
   selfies: { label: 'Selfies', hint: 'Describe the light, location or expression…', reference: 'Your photo' },

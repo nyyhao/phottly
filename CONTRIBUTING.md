@@ -1,0 +1,31 @@
+# Contributing to Phottly
+
+Use Node.js 24 LTS. Install dependencies with `npm ci --ignore-scripts`. The development server starts on [127.0.0.1:3000](http://127.0.0.1:3000) with `npm run dev`.
+
+## Check a change
+
+```sh
+npm run format
+npm run check
+npm run build
+```
+
+`npm run check` runs ESLint, TypeScript, and Vitest. The tests use temporary SQLite databases, synthetic pictures, and simulated provider responses. They require no API keys.
+
+For browser tests, install FFmpeg with VP9 support and run the following after building.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+The tests run a local production server on port 33197 with a temporary library and a test transport that rejects unexpected upstream calls. To use a local Chromium executable, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+
+## Add a model
+
+1. Confirm the current official request and response schemas for both text and reference-image inputs. Check the maximum prompt length, image count, supported ratios, resolutions, and video durations.
+2. Update [the catalog](src/lib/catalog.ts) and map both paths in [the provider adapters](src/server/providers). Keep credentials and remote task URLs on the server. Use the existing media download path.
+3. Add transport tests for each new request shape, pending and completed states, and malformed responses. Verify the controls for all applicable modes, including the mobile layout.
+4. Update [the provider guide](docs/providers.md). Document any account requirements and limitations.
+
+Keep changes focused. Use synthetic fixtures, remove credentials and personal information from screenshots, and avoid attaching provider responses or real library files to issues. Report sensitive problems through the [security process](SECURITY.md).

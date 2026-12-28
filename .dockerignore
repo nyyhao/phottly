@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.ts
+!src/
+!src/**
+!public/
+!public/iris.webp
+**/.env*
+**/*.pem
+**/*.key
+**/*.sqlite*
+**/.DS_Store

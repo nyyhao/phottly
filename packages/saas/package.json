@@ -1,0 +1,15 @@
+{
+  "name": "@phottly/saas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional accounts, credits, Stripe billing and administration for Phottly.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "stripe": "23.4.0",
+    "zod": "4.6.7"
+  }
+}

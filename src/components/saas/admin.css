@@ -1,0 +1,468 @@
+.admin-page {
+  flex: 1;
+  overflow: auto;
+  background: var(--paper);
+  padding: clamp(24px, 4vw, 48px) clamp(18px, 5vw, 76px) 48px;
+}
+.admin-frame {
+  max-width: 1180px;
+  margin: auto;
+}
+.admin-heading,
+.admin-tools,
+.stat-label,
+.account-paging,
+.identity,
+.access-state,
+.record,
+.gross {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-heading,
+.admin-tools,
+.record {
+  justify-content: space-between;
+}
+.admin-heading {
+  margin-bottom: 26px;
+}
+.admin-heading h1 {
+  font-size: clamp(25px, 3vw, 34px);
+}
+.admin-heading p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.admin-heading p span {
+  margin-inline: 4px;
+}
+.admin-heading button {
+  flex-shrink: 0;
+}
+.overview {
+  display: grid;
+  grid-template-columns: 1.55fr repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.usage-card,
+.stat-card,
+.admin-panel {
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--small-shadow);
+  border: 1px solid var(--line);
+}
+.usage-card,
+.stat-card {
+  min-width: 0;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 620;
+  gap: 7px;
+}
+.stat-label svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.overview strong {
+  display: block;
+  font-size: clamp(23px, 2.4vw, 33px);
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin: 12px 0 2px;
+  overflow-wrap: anywhere;
+}
+.stat-card strong {
+  margin-top: auto;
+}
+.usage-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58%;
+  gap: 4px 12px;
+  align-items: end;
+  border-color: transparent;
+  background: var(--tint);
+}
+.usage-card .stat-label {
+  grid-column: 1/-1;
+  color: var(--accent);
+}
+.usage-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  height: 82px;
+  text-align: center;
+}
+.usage-chart > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  gap: 6px;
+}
+.usage-chart small {
+  font-size: 10px;
+}
+.bar-track {
+  height: 100%;
+  margin-inline: auto;
+  width: 52%;
+  display: flex;
+  align-items: end;
+}
+.bar-track span {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  opacity: 0.5;
+}
+.usage-chart > div:last-child span,
+.usage-chart > div:hover span {
+  opacity: 1;
+}
+.admin-tools {
+  padding: 17px 22px;
+  gap: 16px;
+}
+.admin-tools .search {
+  width: min(280px, 35%);
+}
+.account-head,
+.account-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) 1fr 0.8fr 104px 18px;
+  align-items: center;
+  text-align: left;
+  gap: 15px;
+  padding: 14px 26px;
+  line-height: 1.4;
+}
+.account-head {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--subtle);
+  padding-block: 10px;
+}
+.account-row {
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+}
+.account-row:focus-visible {
+  outline-offset: -3px;
+}
+.identity,
+.identity > span:last-child {
+  min-width: 0;
+}
+.identity strong,
+.account-plan {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.identity strong {
+  font-size: 14px;
+}
+.identity small {
+  margin-top: 2px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--accent);
+  background: var(--tint);
+  flex-shrink: 0;
+}
+.account-balance {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.account-balance small {
+  display: inline;
+  font-weight: 450;
+}
+.access-state {
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.access-state:before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
+}
+.access-state.paused:before {
+  background: var(--error);
+}
+.account-row > svg {
+  color: var(--muted);
+}
+.account-paging {
+  padding: 16px 26px;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.account-paging span {
+  margin-right: auto;
+}
+.admin-page .account-paging button:disabled {
+  color: var(--muted);
+  opacity: 1;
+  font-weight: 450;
+}
+.record-list {
+  padding: 0 26px 8px;
+  overflow-wrap: anywhere;
+}
+.record {
+  padding: 17px 0;
+  align-items: start;
+  gap: 14px;
+}
+.record > div {
+  min-width: 0;
+}
+.record > div:last-child,
+.record > strong {
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 44%;
+}
+.record p,
+.record small {
+  margin-top: 4px;
+}
+.gross {
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.gross small {
+  margin-left: auto;
+}
+[data-theme='mosh'] .admin-heading h1 {
+  font-size: clamp(29px, 3vw, 42px);
+}
+[data-theme='mosh'] .stat-label {
+  font-weight: 750;
+}
+@media (hover: hover) {
+  .account-row:hover {
+    background: var(--subtle);
+  }
+  .account-row:hover > svg {
+    color: var(--accent);
+  }
+}
+@media (max-width: 1099px) {
+  .usage-card,
+  .stat-card {
+    padding: 16px;
+  }
+  .overview {
+    gap: 10px;
+  }
+  .admin-page {
+    padding-inline: 3%;
+  }
+  .usage-card {
+    grid-template-columns: 1fr;
+  }
+  .usage-chart {
+    height: 45px;
+  }
+  .usage-card strong {
+    margin: 0;
+  }
+}
+@media (max-width: 900px) {
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .usage-card {
+    grid-template-columns: 1fr 60%;
+  }
+  .account-head,
+  .account-row {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) 1fr 94px 16px;
+    gap: 10px;
+    padding-inline: 18px;
+  }
+  .account-head > :nth-child(4),
+  .account-row .account-outputs {
+    display: none;
+  }
+  .admin-tools {
+    padding: 14px;
+  }
+  .admin-tools .saas-tabs button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 740px) {
+  .admin-page {
+    padding: 24px 14px max(36px, env(safe-area-inset-bottom));
+  }
+  .admin-heading {
+    margin-bottom: 18px;
+  }
+  .admin-heading button {
+    width: 36px;
+    padding: 0;
+  }
+  .admin-heading button span {
+    display: none;
+  }
+  .overview {
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+  .stat-label {
+    font-size: 12px;
+  }
+  .stat-card,
+  .usage-card {
+    padding: 14px;
+  }
+  .usage-card {
+    grid-template-columns: 1fr;
+  }
+  .usage-chart {
+    height: 39px;
+  }
+  .usage-chart small {
+    font-size: 9px;
+  }
+  .admin-tools {
+    display: block;
+  }
+  .admin-tools .search {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .admin-tools .saas-tabs button {
+    flex: 1;
+    white-space: nowrap;
+  }
+  .account-head,
+  .account-row .account-plan,
+  .account-row .avatar {
+    display: none;
+  }
+  .account-row {
+    grid-template-columns: minmax(0, 1fr) auto 15px;
+    grid-template-rows: auto auto;
+    gap: 2px 10px;
+    padding: 12px 14px;
+  }
+  .account-row .identity,
+  .account-row > svg {
+    grid-row: 1/3;
+  }
+  .account-row > svg {
+    grid-column: 3;
+  }
+  .account-balance,
+  .account-row .access-state {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .account-balance small {
+    display: none;
+  }
+  .identity strong {
+    font-size: 13px;
+  }
+  .account-paging {
+    padding: 14px;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .record-list {
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+  .gross small {
+    width: 100%;
+  }
+}
+@media (max-width: 495px) {
+  .admin-tools .saas-tabs button svg {
+    display: none;
+  }
+  .admin-tools .saas-tabs button {
+    padding-inline: 6px;
+  }
+  .overview .stat-label {
+    font-size: 11.5px;
+  }
+  .stat-card small {
+    font-size: 11px;
+  }
+  .usage-chart small {
+    font-size: 8px;
+  }
+  .usage-card,
+  .stat-card {
+    padding: 12px;
+  }
+  .usage-chart .bar-track {
+    width: 65%;
+  }
+}
+@media (max-width: 370px) {
+  .admin-tools .saas-tabs {
+    gap: 1px;
+  }
+  .admin-tools .saas-tabs button {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  .admin-tools {
+    padding: 10px;
+  }
+  .usage-card .stat-label svg {
+    display: none;
+  }
+  .usage-chart small {
+    font-size: 7px;
+  }
+  .account-paging {
+    gap: 8px;
+  }
+  .account-paging .text-link {
+    font-size: 11px;
+  }
+  .admin-heading p {
+    font-size: 12px;
+  }
+  .admin-heading p span {
+    margin-inline: 0;
+  }
+}

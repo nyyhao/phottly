@@ -7,6 +7,7 @@ const config: NextConfig = {
   experimental: { agentUpgrade: false },
   images: { unoptimized: true },
   serverExternalPackages: ['sharp'],
+  transpilePackages: ['@phottly/saas'],
   output: process.env.PHOTTLY_STANDALONE === '1' ? 'standalone' : undefined,
   async headers() {
     return [

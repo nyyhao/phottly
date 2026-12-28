@@ -1,0 +1,392 @@
+.account-gate .field,
+.account-gate .text-link,
+.manage-user .field {
+  margin-top: 18px;
+}
+.account-gate h1 {
+  margin-bottom: 10px;
+}
+.account-gate .text-link {
+  width: 100%;
+  font-size: 13px;
+}
+.account-gate .error {
+  color: var(--error);
+  margin-top: 12px;
+}
+.verification-code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.27em;
+  font-weight: 650;
+}
+.topbar .credit-balance {
+  gap: 7px;
+  min-height: 36px;
+  font-variant-numeric: tabular-nums;
+  background: var(--tint);
+  border: 1px solid transparent;
+  color: var(--accent);
+  font-weight: 750;
+  box-shadow: none;
+  padding-inline: 12px;
+}
+.topbar .credit-balance > span {
+  max-width: 142px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar .credit-balance:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+[data-theme='mosh'] .topbar .credit-balance {
+  color: var(--mosh-ink);
+  background: var(--accent);
+}
+[data-theme='mosh'] .topbar .credit-balance:hover {
+  background: var(--mosh-pink-hi);
+}
+.cost {
+  color: var(--accent);
+  font-weight: 680;
+}
+.saas-tabs,
+.saas-tabs button,
+.balance-banner,
+.balance-banner strong,
+.plan-status,
+.billing-footer,
+.user-overview > div,
+.entry-row {
+  display: flex;
+  align-items: center;
+}
+.saas-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.saas-tabs button {
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding-inline: 13px;
+  color: var(--muted);
+  font-size: 13px;
+  border-radius: 10px;
+}
+.saas-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+  font-weight: 700;
+}
+.saas-tabs .icon-btn {
+  margin-left: auto;
+  padding: 0;
+}
+[data-theme='mosh'] .saas-tabs button {
+  border-radius: 24px;
+}
+[data-theme='mosh'] .saas-tabs button[aria-pressed='true'] {
+  color: var(--mosh-ink);
+  background: var(--mosh-paper);
+}
+.saas-empty {
+  padding: 42px 10px;
+  text-align: center;
+  color: var(--muted);
+}
+.billing.modal {
+  width: min(556px, calc(100% - 24px));
+}
+.billing,
+.manage-user,
+.admin-page {
+  font-variant-numeric: tabular-nums;
+}
+.billing small,
+.manage-user small,
+.admin-page small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.balance-banner {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--tint);
+  padding: 22px;
+  border-radius: 16px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 13px;
+}
+.balance-banner .label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.balance-banner strong {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 36px;
+  letter-spacing: -0.05em;
+  font-weight: 800;
+  gap: 8px;
+  line-height: 1.3;
+}
+.balance-banner strong svg {
+  color: var(--accent);
+}
+.balance-banner .secondary {
+  font-size: 12px;
+}
+.billing .saas-tabs,
+.manage-user .saas-tabs {
+  margin: 8px 0 2px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.plan-status {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  text-transform: capitalize;
+}
+.plan-status small {
+  text-transform: none;
+}
+.plan-status svg {
+  color: var(--accent);
+}
+.offer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 118px;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+}
+.offer-row + .offer-row,
+.entry-row + .entry-row,
+.record + .record {
+  border-top: 1px solid var(--line);
+}
+.offer-row button {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 0 10px;
+}
+[data-theme='mosh'] .offer-row button {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.offer-name {
+  overflow-wrap: anywhere;
+}
+.offer-price small {
+  display: inline;
+}
+.entry-row {
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.entry-row > div:last-child {
+  text-align: right;
+}
+.entry-row .positive {
+  color: var(--ok);
+}
+.statement {
+  max-height: 300px;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin-block: 8px;
+}
+.billing-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.billing .billing-footer button:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.billing .fine {
+  margin: 0;
+  padding: 4px 0;
+}
+.stripe-link {
+  margin-block: 10px;
+}
+.user-overview {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--subtle);
+  overflow-wrap: anywhere;
+}
+.user-overview > div {
+  color: var(--accent);
+  gap: 8px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+.manage-user .field small {
+  margin-top: 4px;
+}
+.manage-user .body-copy {
+  margin-block: 18px;
+}
+@media (hover: hover) {
+  .saas-tabs button[aria-pressed='false']:hover {
+    background: var(--subtle);
+    color: var(--ink);
+  }
+}
+@media (max-width: 1079px) {
+  .managed.topbar .credit-balance > span > span {
+    display: none;
+  }
+  .managed.topbar nav button {
+    min-width: 88px;
+  }
+}
+@media (min-width: 741px) and (max-width: 900px) {
+  .managed.topbar nav button {
+    min-width: 75px;
+  }
+  .managed.topbar nav button svg {
+    display: none;
+  }
+  .managed.topbar .credit-balance > span {
+    max-width: 64px;
+  }
+}
+@media (max-width: 740px) {
+  .managed.topbar .admin-nav {
+    display: none;
+  }
+  .managed.topbar .credit-balance {
+    padding-inline: 10px;
+    font-size: 12px;
+    gap: 4px;
+    min-height: 33px;
+  }
+  .managed.topbar .credit-balance > span {
+    max-width: 60px;
+  }
+  .managed.topbar nav button {
+    min-width: 0;
+  }
+  .managed .utilities {
+    gap: 3px;
+  }
+}
+@media (max-width: 500px) {
+  .balance-banner {
+    padding: 16px;
+  }
+  .balance-banner strong {
+    font-size: 30px;
+  }
+  .billing.modal .dialog-body {
+    padding: 18px;
+  }
+  .billing .offer-row {
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+  }
+  .offer-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .offer-price {
+    grid-row: 2;
+    grid-column: 1;
+    font-size: 13px;
+  }
+  .offer-row button {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+  .billing .saas-tabs button,
+  .manage-user .saas-tabs button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .billing .saas-tabs .icon-btn {
+    padding: 0;
+  }
+  [data-theme='mosh'] .billing .dialog-header h2 {
+    font-size: 20px;
+  }
+  .managed.topbar .credit-balance > span {
+    max-width: 39px;
+  }
+  .managed.topbar nav button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 429px) {
+  .manage-user .saas-tabs button {
+    flex: auto;
+    padding-inline: 5px;
+  }
+  .managed.topbar {
+    padding-inline: 9px;
+  }
+  .managed.topbar .credit-balance {
+    padding-inline: 7px;
+  }
+  .managed.topbar .credit-balance > span {
+    max-width: 30px;
+  }
+  .managed.topbar nav button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 385px) {
+  .managed.topbar .credit-balance {
+    width: 31px;
+    height: 31px;
+    min-height: 31px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .managed.topbar .credit-balance > span {
+    display: none;
+  }
+  .managed.topbar nav button {
+    padding-inline: 6px;
+  }
+  .managed.topbar .wordmark {
+    font-size: 19px;
+    gap: 4px;
+  }
+  .managed.topbar .wordmark img {
+    width: 23px;
+    height: 23px;
+  }
+  .managed .utilities {
+    gap: 1px;
+  }
+}
+@media (max-width: 345px) {
+  .managed.topbar {
+    padding-inline: 5px;
+  }
+  .managed.topbar nav button {
+    font-size: 11px;
+  }
+  .managed.topbar .wordmark {
+    font-size: 17px;
+  }
+  .managed .utilities .icon-btn {
+    width: 30px;
+  }
+}

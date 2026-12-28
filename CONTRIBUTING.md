@@ -19,7 +19,11 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The tests run a local production server on port 33197 with a temporary library and a test transport that rejects unexpected upstream calls. To use a local Chromium executable, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+Browser tests start production servers on loopback ports 33197 (studio) and 33198 (SaaS). Each uses temporary storage and a test transport that rejects unexpected upstream calls. To use a local Chromium executable, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+
+## Work on SaaS
+
+The [workspace package](packages/saas) contains the account, ledger, Stripe and admin logic. Run `npm test -- tests/saas.test.ts tests/stripe.test.ts tests/setup.test.ts` for a focused check. Tests locally sign webhook bodies with the Stripe SDK and simulate API responses. Keep test transports under `tests/`. Verify both modes when changing an API, library operation, environment setting or customer interface. Update the [operator guide](docs/saas.md) alongside any pricing or webhook change.
 
 ## Add a model
 

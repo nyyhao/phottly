@@ -5,6 +5,9 @@
   "private": true,
   "license": "MIT",
   "repository": "github:nyyhao/phottly",
+  "workspaces": [
+    "packages/saas"
+  ],
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
@@ -19,9 +22,11 @@
     "check": "npm run lint && npm run typecheck && npm test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "setup": "node scripts/setup.mjs"
+    "setup": "node scripts/setup.mjs",
+    "setup:saas": "node scripts/setup.mjs --saas"
   },
   "dependencies": {
+    "@phottly/saas": "1.0.0",
     "@fontsource-variable/dm-sans": "6.0.0",
     "@fontsource-variable/manrope": "6.0.0",
     "@fontsource-variable/rethink-sans": "6.0.0",

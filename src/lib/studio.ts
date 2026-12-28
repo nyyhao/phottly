@@ -1,11 +1,11 @@
 import { z } from 'zod';
+import { unitCost, type Member, type Rates } from '@phottly/saas/shared';
 import { promptCapacity } from './prompts';
 import {
   durationsFor,
   offersFor,
   providerIds,
   ratios,
-  supportsKind,
   type Model,
   type OutputKind,
   type Provider,
@@ -85,14 +85,32 @@ function prefer<T>(values: readonly T[], choice: T | undefined): T {
   return choice !== undefined && values.includes(choice) ? choice : values[0]!;
 }
 
-export function fitSettings(input: Partial<Settings>, connected: readonly Provider[] = []): Settings {
+export function availableModels(provider: Provider, kind: OutputKind, rates?: Rates) {
+  const all = offersFor(provider, kind);
+  if (!rates) return all;
+  return all
+    .map((model) => ({
+      ...model,
+      resolutions: model.resolutions.filter(
+        (resolution) =>
+          unitCost(rates, { provider, model: model.id, resolution, seconds: kind === 'video' ? 1 : 0 }) > 0,
+      ),
+    }))
+    .filter((model) => model.resolutions.length > 0);
+}
+
+export function fitSettings(
+  input: Partial<Settings>,
+  connected: readonly Provider[] = [],
+  rates?: Rates,
+): Settings {
   const mode = input.mode ?? 'free';
   const kind = outputKind(mode);
-  const provider =
-    input.provider && supportsKind(input.provider, kind)
-      ? input.provider
-      : (connected.find((item) => supportsKind(item, kind)) ?? 'wavespeed');
-  const offers = offersFor(provider, kind);
+  const enabled = (id: Provider) =>
+    (!rates || connected.includes(id)) && availableModels(id, kind, rates).length > 0;
+  const selected = input.provider && enabled(input.provider) ? input.provider : connected.find(enabled);
+  const provider = selected ?? 'wavespeed';
+  const offers = availableModels(provider, kind, selected ? rates : undefined);
   const model = offers.find((item) => item.id === input.model) ?? offers[0]!;
   const resolution = prefer(model.resolutions, input.resolution);
   const portrait: Ratio = mode === 'selfies' || mode === 'photoshoot' ? '3:4' : model.ratios[0]!;
@@ -128,6 +146,7 @@ export function isPending(job: Job) {
 }
 export const fileUrl = (id: string) => `/api/jobs/${id}/file`;
 export type Session = {
+  saas?: { signup: 'open' | 'closed'; member?: Member; rates?: Rates };
   access: 'open' | 'locked' | 'setup';
   connected: Provider[];
   password: boolean;

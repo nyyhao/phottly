@@ -71,6 +71,9 @@ export function Composer({
   showModels,
   connect,
   connected,
+  credits,
+  balance,
+  resolutions,
   moderation,
   submit,
   working,
@@ -87,6 +90,9 @@ export function Composer({
   showModels: () => void;
   connect: (id: Provider) => void;
   connected: boolean;
+  credits?: number;
+  balance?: number;
+  resolutions?: readonly string[];
   moderation: boolean;
   submit: () => void;
   working: boolean;
@@ -222,7 +228,13 @@ export function Composer({
         <section className="model-field">
           <div className="label-row">
             <h2 className="label">Model</h2>
-            {connected ? (
+            {credits !== undefined ? (
+              <span className="cost" aria-live="polite">
+                {connected && credits
+                  ? credits.toLocaleString() + (credits === 1 ? ' credit' : ' credits') + ' total'
+                  : 'Unavailable'}
+              </span>
+            ) : connected ? (
               <span>Provider rates apply</span>
             ) : (
               <button className="text-link" onClick={() => connect(provider)}>
@@ -232,8 +244,10 @@ export function Composer({
           </div>
           <button className="model-button" onClick={showModels} aria-haspopup="dialog">
             <ModelMark id={model.id} />
-            <strong>{model.label}</strong>
-            <span>{providers[provider].name}</span>
+            <strong>
+              {credits !== undefined && (!connected || !credits) ? 'Choose an available model' : model.label}
+            </strong>
+            {(credits === undefined || connected) && <span>{providers[provider].name}</span>}
             <ChevronDown size={16} />
           </button>
         </section>
@@ -250,7 +264,7 @@ export function Composer({
           <Control
             label="Resolution"
             value={resolution}
-            options={model.resolutions}
+            options={resolutions ?? model.resolutions}
             onChange={(value) => update({ resolution: value })}
             icon={<Crop size={16} />}
           />
@@ -298,7 +312,13 @@ export function Composer({
           ) : (
             <>
               <Sparkles size={18} />
-              {caption}
+              {credits === undefined
+                ? caption
+                : !credits || !connected
+                  ? 'Model unavailable'
+                  : (balance ?? 0) < credits
+                    ? 'Get credits'
+                    : caption}
               <kbd aria-hidden="true">{shortcut}</kbd>
             </>
           )}

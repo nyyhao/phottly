@@ -1,9 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { unitCost, type Member, type Rates } from '@phottly/saas/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Cable,
+  Coins,
+  Chart,
+  LogOut,
   CircleHelp,
   ImagePlus,
   LayoutGrid,
@@ -15,6 +20,7 @@ import {
 import { providerIds, providers, supportsKind, type Provider } from '@/lib/catalog';
 import { ApiError, createBatch, getSession, lock, message, type TabKeys } from '@/lib/client';
 import {
+  availableModels,
   fileUrl,
   findModel,
   fitSettings,
@@ -41,18 +47,22 @@ import { IconButton, Logo, Modal, Spinner } from './primitives';
 import { useLibrary } from './use-library';
 import { ThemeSwitch } from './theme-switch';
 
-type Dialog = 'connections' | 'model' | 'help' | 'delete' | 'reset' | null;
-type View = 'studio' | 'library';
+const Billing = dynamic(() => import('./saas/billing').then((m) => m.Billing));
+const Admin = dynamic(() => import('./saas/admin').then((m) => m.Admin));
+const Access = dynamic(() => import('./saas/access').then((m) => m.Access));
 
-function preferences(connected: Provider[]) {
+type Dialog = 'billing' | 'connections' | 'model' | 'help' | 'delete' | 'reset' | null;
+type View = 'studio' | 'library' | 'admin';
+
+function preferences(connected: Provider[], storageKey: string, rates?: Rates) {
   try {
-    const raw = JSON.parse(localStorage.getItem('phottly.controls') || 'null');
+    const raw = JSON.parse(localStorage.getItem(storageKey) || 'null');
     const saved = settingsSchema.safeParse({ ...raw, prompt: '' });
-    if (saved.success) return fitSettings(saved.data, connected);
+    if (saved.success) return fitSettings(saved.data, connected, rates);
   } catch {
     /* Storage can be disabled. */
   }
-  return fitSettings({}, connected);
+  return fitSettings({}, connected, rates);
 }
 
 function Header({
@@ -62,6 +72,7 @@ function Header({
   help,
   logout,
   connected,
+  member,
 }: {
   view: View;
   change: (view: View) => void;
@@ -69,10 +80,11 @@ function Header({
   help: () => void;
   logout?: () => void;
   connected: boolean;
+  member?: Member;
 }) {
   const [menu, showMenu] = useState(false);
   return (
-    <header className="topbar">
+    <header className={'topbar' + (member ? ' managed' : '')}>
       <Logo />
       <nav aria-label="Workspace">
         <button aria-pressed={view === 'studio'} onClick={() => change('studio')}>
@@ -83,17 +95,43 @@ function Header({
           <LayoutGrid size={16} />
           Library
         </button>
+        {member?.admin && (
+          <button className="admin-nav" aria-pressed={view === 'admin'} onClick={() => change('admin')}>
+            <Chart size={16} />
+            Admin
+          </button>
+        )}
       </nav>
       <div className="utilities">
         <IconButton icon={CircleHelp} label="Help" onClick={help} />
         <ThemeSwitch />
         <span className="divider" />
-        <button className="secondary connections" aria-label="Connections" onClick={settings}>
-          <Cable size={17} />
-          <span>Connections</span>
-          {connected && <i aria-label="Key set" />}
-        </button>
-        {logout && <IconButton icon={LockKeyhole} label="Lock studio" onClick={logout} />}
+        {member ? (
+          <button
+            className="secondary credit-balance"
+            onClick={settings}
+            aria-label={member.balance.toLocaleString() + ' credits · Manage billing'}
+            title="Credits and billing"
+          >
+            <Coins size={17} />
+            <span>
+              {member.balance.toLocaleString()} <span>credits</span>
+            </span>
+          </button>
+        ) : (
+          <button className="secondary connections" aria-label="Connections" onClick={settings}>
+            <Cable size={17} />
+            <span>Connections</span>
+            {connected && <i aria-label="Key set" />}
+          </button>
+        )}
+        {logout && (
+          <IconButton
+            icon={member ? LogOut : LockKeyhole}
+            label={member ? 'Sign out' : 'Lock studio'}
+            onClick={logout}
+          />
+        )}
         <button
           className="icon-btn mobile-utilities"
           aria-label="Studio options"
@@ -109,6 +147,26 @@ function Header({
             <ThemeSwitch onSelect={() => showMenu(false)} />
           </div>
           <div className="connection-list">
+            {member && (
+              <button
+                onClick={() => {
+                  showMenu(false);
+                  settings();
+                }}
+              >
+                Credits and billing <Coins size={18} />
+              </button>
+            )}
+            {member?.admin && (
+              <button
+                onClick={() => {
+                  showMenu(false);
+                  change('admin');
+                }}
+              >
+                Admin dashboard <Chart size={18} />
+              </button>
+            )}
             <button
               onClick={() => {
                 showMenu(false);
@@ -125,8 +183,17 @@ function Header({
                   logout();
                 }}
               >
-                Lock studio
-                <LockKeyhole size={18} />
+                {member ? (
+                  <>
+                    Sign out
+                    <LogOut size={18} />
+                  </>
+                ) : (
+                  <>
+                    Lock studio
+                    <LockKeyhole size={18} />
+                  </>
+                )}
               </button>
             )}
           </div>
@@ -139,13 +206,23 @@ function Header({
 export function Studio() {
   const [session, setSession] = useState<Session>();
   const [error, setError] = useState('');
-  const reload = useCallback(() => {
-    setError('');
-    setSession(undefined);
+  const version = useRef(0);
+  const request = useCallback((silent: boolean) => {
+    const id = ++version.current;
+    if (!silent) {
+      setError('');
+      setSession(undefined);
+    }
     getSession()
-      .then(setSession)
-      .catch((err) => setError(message(err)));
+      .then((state) => {
+        if (id === version.current) setSession(state);
+      })
+      .catch((err) => {
+        if (!silent && id === version.current) setError(message(err));
+      });
   }, []);
+  const reload = useCallback(() => request(false), [request]);
+  const refresh = useCallback(() => request(true), [request]);
   useEffect(() => {
     reload();
   }, [reload]);
@@ -155,18 +232,83 @@ export function Studio() {
         <Spinner />
       </div>
     );
+  if (session?.saas && session.access !== 'open') return <Access session={session} reload={reload} />;
   if (!session || session.access !== 'open')
     return <Gate setup={session?.access === 'setup'} error={error} onReload={reload} />;
-  return <Workspace session={session} reload={reload} />;
+  const member = session.saas?.member;
+  if (member?.suspended) return <Paused member={member} reload={reload} refresh={refresh} />;
+  return <Workspace key={member?.id} session={session} reload={reload} refresh={refresh} />;
 }
 
-function Workspace({ session, reload }: { session: Session; reload: () => void }) {
+function Paused({ member, reload, refresh }: { member: Member; reload: () => void; refresh: () => void }) {
+  const [billing, show] = useState(false);
+  const [error, setError] = useState('');
+  async function signOut() {
+    try {
+      await lock();
+      reload();
+    } catch (e) {
+      setError(message(e));
+    }
+  }
+  return (
+    <main className="gate">
+      <ThemeSwitch />
+      <div className="gate-card account-gate">
+        <Logo />
+        <h1>Studio access paused</h1>
+        <p>
+          Contact the studio operator about your account. You can still update or cancel your subscription.
+        </p>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        <button className="primary" onClick={() => show(true)}>
+          Credits and billing
+        </button>
+        <button className="text-link" onClick={signOut}>
+          Sign out
+        </button>
+      </div>
+      {billing && (
+        <Billing
+          member={member}
+          returning={null}
+          refresh={refresh}
+          signOut={signOut}
+          onClose={() => show(false)}
+        />
+      )}
+    </main>
+  );
+}
+
+function Workspace({
+  session,
+  reload,
+  refresh,
+}: {
+  session: Session;
+  reload: () => void;
+  refresh: () => void;
+}) {
+  const member = session.saas?.member;
+  const rates = session.saas?.rates;
+  const storageKey = 'phottly.controls' + (member ? '.' + member.id : '');
+  const [returning, setReturning] = useState(() =>
+    member ? new URLSearchParams(location.search).get('billing') : null,
+  );
+  useEffect(() => {
+    if (returning) history.replaceState(null, '', '/');
+  }, [returning]);
   const [keys, setKeys] = useState<TabKeys>({});
   const connected = providerIds.filter((id) => session.connected.includes(id) || keys[id]);
-  const [settings, setSettings] = useState(() => preferences(connected));
+  const [settings, setSettings] = useState(() => preferences(connected, storageKey, rates));
   const [files, setFiles] = useState<File[]>([]);
   const [view, setView] = useState<View>('studio');
-  const [dialog, open] = useState<Dialog>(null);
+  const [dialog, open] = useState<Dialog>(returning ? 'billing' : null);
   const [keyProvider, setKeyProvider] = useState<Provider>();
   const [deleting, setDeleting] = useState<Job>();
   const [error, setError] = useState('');
@@ -178,19 +320,27 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
   const textarea = useRef<HTMLTextAreaElement>(null);
   const submitting = useRef(false);
   const notice = useCallback((text: string) => setToast(text), []);
-  const library = useLibrary(keys, notice, reload);
+  const library = useLibrary(keys, notice, reload, member?.id);
   const { job, jobs, select } = library;
-  const close = () => open(null);
+  const close = () => {
+    open(null);
+    setReturning(null);
+  };
+  const credits = rates ? unitCost(rates, settings) * settings.count : undefined;
+  const pendingCount = jobs.filter(isPending).length;
+  useEffect(() => {
+    if (member?.id) refresh();
+  }, [member?.id, pendingCount, refresh]);
   const hasKey = connected.includes(settings.provider);
   const needKey = job?.state === 'running' && job.keySource === 'tab' && !keys[job.settings.provider];
 
   useEffect(() => {
     try {
-      localStorage.setItem('phottly.controls', JSON.stringify({ ...settings, prompt: '' }));
+      localStorage.setItem(storageKey, JSON.stringify({ ...settings, prompt: '' }));
     } catch {
       /* Preferences are optional. */
     }
-  }, [settings]);
+  }, [settings, storageKey]);
   useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(''), 4800);
@@ -201,20 +351,20 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
     setError('');
     const next = { ...settings, ...patch };
     if (patch.mode && patch.mode !== settings.mode) {
-      const compatible = supportsKind(settings.provider, outputKind(patch.mode));
       setSettings(
         fitSettings(
           {
             ...next,
-            provider: compatible ? settings.provider : undefined,
+            provider: settings.provider,
             ratio: undefined,
             count: patch.mode === 'photoshoot' ? 3 : 1,
             seconds: 0,
           },
           connected,
+          rates,
         ),
       );
-    } else setSettings(fitSettings(next, connected));
+    } else setSettings(fitSettings(next, connected, rates));
   }
   function changeView(next: View) {
     setPreview(false);
@@ -224,6 +374,10 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
     if (next === 'library') void library.load();
   }
   function connect(id?: Provider) {
+    if (member) {
+      open('billing');
+      return;
+    }
     setKeyProvider(id);
     open('connections');
   }
@@ -259,10 +413,10 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
     select(null);
     setPreview(false);
     close();
-    setSettings(fitSettings({ provider: settings.provider }, connected));
+    setSettings(fitSettings({ provider: settings.provider }, connected, rates));
   }
   function reuse(item: Job) {
-    setSettings(item.settings);
+    setSettings(member ? fitSettings(item.settings, connected, rates) : item.settings);
     setFiles([]);
     setError('');
     changeView('studio');
@@ -282,6 +436,7 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
       const target = fitSettings(
         { mode, model: item.settings.model, provider: item.settings.provider, ratio: item.settings.ratio },
         connected,
+        rates,
       );
       setSettings(target);
       setFiles([new File([blob], 'reference', { type: blob.type })]);
@@ -300,6 +455,14 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
   }
   async function submit() {
     if (submitting.current) return;
+    if (member && (!hasKey || !credits)) {
+      setError('This model is unavailable. Choose a different model or resolution.');
+      return;
+    }
+    if (member && credits && credits > member.balance) {
+      open('billing');
+      return;
+    }
     const issue = problem(settings, files.length);
     if (issue) {
       setError(issue);
@@ -317,7 +480,7 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
     select(null);
     setPreview(true);
     try {
-      const result = await createBatch(settings, files, keys[settings.provider]);
+      const result = await createBatch(settings, files, keys[settings.provider], member?.id, credits);
       library.merge(result.jobs);
       select(result.jobs[0]?.id ?? null);
       setPreview(true);
@@ -330,6 +493,7 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
       setError(message(err));
       void library.load();
     } finally {
+      if (member) refresh();
       setWorking(false);
       submitting.current = false;
     }
@@ -360,23 +524,29 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
   });
 
   useEffect(() => {
-    if (!session.password) return;
+    if (!session.password && !member?.id) return;
     const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('phottly-session');
     if (channel) channel.onmessage = reload;
     const check = () => {
       if (document.hidden) return;
+      if (member?.id) {
+        refresh();
+        return;
+      }
       getSession()
         .then((state) => {
           if (state.access !== 'open') reload();
         })
         .catch(() => {});
     };
+    const timer = member?.id ? setInterval(check, 30000) : undefined;
     document.addEventListener('visibilitychange', check);
     return () => {
+      clearInterval(timer);
       document.removeEventListener('visibilitychange', check);
       channel?.close();
     };
-  }, [reload, session.password]);
+  }, [reload, session.password, member?.id, refresh]);
 
   async function signOut() {
     try {
@@ -398,10 +568,13 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
         change={changeView}
         settings={() => connect()}
         help={() => open('help')}
-        logout={session.password ? signOut : undefined}
+        logout={session.password || member ? signOut : undefined}
+        member={member}
         connected={connected.length > 0}
       />
-      {view === 'library' ? (
+      {view === 'admin' && member?.admin ? (
+        <Admin member={member} refresh={refresh} notice={notice} />
+      ) : view === 'library' ? (
         <ImageLibrary
           jobs={jobs}
           more={library.more}
@@ -451,6 +624,15 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
             showModels={() => open('model')}
             connect={connect}
             connected={hasKey}
+            credits={credits}
+            balance={member?.balance}
+            resolutions={
+              rates
+                ? availableModels(settings.provider, outputKind(settings.mode), rates).find(
+                    (m) => m.id === settings.model,
+                  )?.resolutions
+                : undefined
+            }
             moderation={session.moderation}
             submit={submit}
             working={working}
@@ -499,13 +681,31 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
           )}
         </main>
       )}
-      {dialog === 'connections' && (
+      {dialog === 'billing' && member && (
+        <Billing
+          member={member}
+          signOut={signOut}
+          refresh={refresh}
+          onClose={close}
+          returning={returning}
+          admin={
+            member.admin
+              ? () => {
+                  close();
+                  changeView('admin');
+                }
+              : undefined
+          }
+        />
+      )}
+      {dialog === 'connections' && !member && (
         <Connections initial={keyProvider} session={session} keys={keys} change={changeKey} onClose={close} />
       )}
       {dialog === 'model' && (
         <ModelPicker
           settings={settings}
           connected={connected}
+          rates={rates}
           onPick={(provider, model) => {
             update({ provider, model });
             close();
@@ -516,11 +716,23 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
       {dialog === 'help' && (
         <Modal title="Using Phottly" onClose={close}>
           <div className="guide">
-            <h3>Connect a provider</h3>
-            <p>
-              Open Connections to enter a key. Choose a provider and model under Model. Generation can incur
-              charges, including in Free mode.
-            </p>
+            {member ? (
+              <>
+                <h3>Credits and billing</h3>
+                <p>
+                  Your balance opens billing and credit activity. The Model section shows the total cost
+                  before you generate, including in Free mode. Failed outputs are refunded.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3>Connect a provider</h3>
+                <p>
+                  Open Connections to enter a key. Choose a provider and model under Model. Generation can
+                  incur charges, including in Free mode.
+                </p>
+              </>
+            )}
             <h3>Start with words or a photo</h3>
             <p>
               Free mode gives you a blank prompt. Use images you have permission to share. Drag, paste or
@@ -571,9 +783,11 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
       {dialog === 'delete' && deleting && (
         <Modal title="Delete from library?" onClose={close}>
           <p className="body-copy">
-            {isPending(deleting)
-              ? 'This stops local tracking. The provider may still finish the job and charge your account.'
-              : 'The studio will permanently remove this item and its prompt.'}
+            {isPending(deleting) && member
+              ? 'This job is in progress. You can delete it once it finishes.'
+              : isPending(deleting)
+                ? 'This stops local tracking. The provider may still finish the job and charge your account.'
+                : 'The studio will permanently remove this item and its prompt.'}
           </p>
           <div className="confirm-row">
             <button className="secondary" onClick={close}>
@@ -581,6 +795,7 @@ function Workspace({ session, reload }: { session: Session; reload: () => void }
             </button>
             <button
               className="primary danger"
+              disabled={!!member && isPending(deleting)}
               onClick={() => {
                 void library.remove(deleting);
                 close();

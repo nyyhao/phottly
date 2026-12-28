@@ -12,8 +12,9 @@ import {
   Server,
   ShieldCheck,
 } from './icons';
-import { providerIds, providers, supportsKind, offersFor, type Provider } from '@/lib/catalog';
-import { outputKind, type Settings, type Session } from '@/lib/studio';
+import { providerIds, providers, type Provider } from '@/lib/catalog';
+import { availableModels, outputKind, type Settings, type Session } from '@/lib/studio';
+import { unitCost, type Rates } from '@phottly/saas/shared';
 import type { TabKeys } from '@/lib/client';
 import { Control, IconButton, Modal } from './primitives';
 
@@ -169,21 +170,32 @@ export function ModelMark({ id }: { id: string }) {
 export function ModelPicker({
   settings,
   connected,
+  rates,
   onPick,
   onClose,
 }: {
   settings: Settings;
   connected: Provider[];
+  rates?: Rates;
   onPick: (provider: Provider, model: string) => void;
   onClose: () => void;
 }) {
-  const [provider, select] = useState(settings.provider);
   const [query, search] = useState('');
   const kind = outputKind(settings.mode);
-  const choices = providerIds.filter((id) => supportsKind(id, kind));
+  const choices = providerIds.filter(
+    (id) => (!rates || connected.includes(id)) && availableModels(id, kind, rates).length > 0,
+  );
+  const [selected, select] = useState(settings.provider);
+  const provider = choices.includes(selected) ? selected : choices[0];
+  if (!provider)
+    return (
+      <Modal title="Models unavailable" onClose={onClose}>
+        <p className="body-copy">The studio operator hasn’t enabled any {kind} models.</p>
+      </Modal>
+    );
   const term = query.trim().toLowerCase();
   const matches = (id: Provider) =>
-    offersFor(id, kind)
+    availableModels(id, kind, rates)
       .filter((model) => model.label.toLowerCase().includes(term))
       .map((model) => ({ model, via: id }));
   const models = matches(provider);
@@ -202,7 +214,7 @@ export function ModelPicker({
           select(id);
           search('');
         }}
-        format={(id) => providers[id].name + (connected.includes(id) ? ' · Key set' : '')}
+        format={(id) => providers[id].name + (!rates && connected.includes(id) ? ' · Key set' : '')}
       />
       <label className="search">
         <Search size={16} />
@@ -217,6 +229,16 @@ export function ModelPicker({
       <div className="model-choices">
         {[...models, ...alternatives].map(({ model: m, via }) => {
           const chosen = settings.provider === via && settings.model === m.id;
+          const costs = rates
+            ? m.resolutions.map((resolution) =>
+                unitCost(rates, {
+                  provider: via,
+                  model: m.id,
+                  resolution,
+                  seconds: kind === 'video' ? 1 : 0,
+                }),
+              )
+            : null;
           return (
             <button key={via + '-' + m.id} aria-pressed={chosen} onClick={() => onPick(via, m.id)}>
               <ModelMark id={m.id} />
@@ -228,6 +250,12 @@ export function ModelPicker({
                   {m.kind === 'video'
                     ? ` · ${m.durations.at(-1)}s max`
                     : ` · ${m.maxReferences} ref${m.maxReferences === 1 ? '' : 's'}`}
+                  {costs &&
+                    ' · ' +
+                      (Math.min(...costs) !== Math.max(...costs) ? 'from ' : '') +
+                      Math.min(...costs) +
+                      (Math.min(...costs) === 1 ? ' credit' : ' credits') +
+                      (kind === 'video' ? '/s' : '/image')}
                 </small>
               </span>
               {chosen && <Check size={17} />}

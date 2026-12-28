@@ -6,6 +6,8 @@ A self-hosted AI photo and video studio. Choose a provider, write a prompt or br
 
 Phottly has a private library, [three themes](#themes), keyboard shortcuts, and a mobile layout. It works with **WaveSpeed, fal, Kie.ai, Replicate, PoYo, OpenAI, Google AI, Ideogram, Black Forest Labs, Runway, and xAI**. Bring one API key to get started. The studio is MIT licensed. Providers bill generation separately.
 
+Run a personal studio by default, or [enable paid SaaS](#optional-paid-saas) for individual accounts, subscriptions and credit packs.
+
 ## Run locally
 
 Use Node.js 24 LTS and npm.
@@ -45,9 +47,21 @@ Switching themes keeps your prompt and reference images in place. Your browser r
 
 ![Phottly in Mosh with the barbed heart wordmark, pink controls and black canvas](docs/mosh.webp)
 
-## Run in production
+## Optional paid SaaS
 
-Phottly is designed for **one trusted workspace** on a persistent server. Everyone with the studio password can view the same library and spend against configured server keys. Keep the studio private.
+The [SaaS package](packages/saas) is included under the same MIT license. It stays off until you enable it. Run `npm run setup:saas` and follow the [operator guide](docs/saas.md) to use it on your own server. Registration starts closed.
+
+- Customers sign in by email, keep separate libraries and see the total credit cost before generating.
+- Sell one-time packs and monthly plans through Stripe Checkout. Customers can review credit history and manage their subscriptions.
+- Admins can track usage and payments, adjust credits with a recorded reason, and suspend or restore access.
+
+![Phottly admin dashboard with a seven-day usage chart, plan totals and searchable accounts](docs/admin.webp)
+
+_Example accounts and activity from a test studio. [See the customer billing screen in Mosh](docs/billing.webp)._
+
+## Run a private studio in production
+
+The default studio uses **one trusted workspace** on a persistent server. Everyone with the studio password can view the same library and spend against configured server keys. Keep the studio private.
 
 ```sh
 npm run setup
@@ -72,10 +86,10 @@ See [hosting and backups](docs/hosting.md) for reverse proxy settings, limits, a
 
 ## Privacy and cost
 
-- Tab keys stay in browser memory until a reload or lock. Requests go through your server to the provider you select. Use an instance you trust.
+- In the default studio, tab keys stay in browser memory until a reload or lock. SaaS uses server keys only. Requests go through your server to the provider you select. Use an instance you trust.
 - The server saves prompts, settings, and completed media in its library. Uploaded references are processed in memory. Providers have their own retention policies.
 - A configured content check receives your inputs before generation. The studio shows a notice when this is enabled.
-- A batch of four images can incur four charges. Deleting a pending item stops local tracking and may still leave a billed provider job. Keep the studio open while work is pending so it can collect expiring results.
+- A batch of four images can incur four charges. In the default studio, keep a tab open to collect expiring results. Deleting a pending item stops tracking and may still leave a billed provider job. In SaaS, the server tracks queued jobs and returns credits for failed outputs.
 
 ## Contributing
 

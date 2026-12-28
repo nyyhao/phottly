@@ -1,6 +1,11 @@
 **
 !package.json
 !package-lock.json
+!packages/
+!packages/saas/
+!packages/saas/package.json
+!packages/saas/src/
+!packages/saas/src/**
 !tsconfig.json
 !next.config.ts
 !src/

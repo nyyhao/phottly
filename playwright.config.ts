@@ -15,18 +15,19 @@ export default defineConfig({
     browserName: 'chromium',
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
   },
-  webServer: {
-    command: `node --import ./tests/e2e/provider.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${port}`,
-    url: baseURL,
+  webServer: ['provider', 'saas'].map((fixture, index) => ({
+    command: `node --import ./tests/e2e/${fixture}.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p ${port + index}`,
+    url: 'http://127.0.0.1:' + (port + index),
     reuseExistingServer: false,
-    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+    gracefulShutdown: { signal: 'SIGTERM' as const, timeout: 5000 },
     env: {
       ...keys,
-      PHOTTLY_ORIGIN: baseURL,
+      PHOTTLY_ORIGIN: 'http://127.0.0.1:' + (port + index),
+      PHOTTLY_MODE: fixture === 'saas' ? 'saas' : 'studio',
       PHOTTLY_PASSWORD: 'browser-test-'.repeat(2),
       PHOTTLY_MODERATION_URL: '',
       PHOTTLY_MODERATION_KEY: '',
       NEXT_TELEMETRY_DISABLED: '1',
     },
-  },
+  })),
 });

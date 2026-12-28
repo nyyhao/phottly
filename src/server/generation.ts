@@ -35,10 +35,13 @@ export async function parseBatch(request: Request) {
   if (error) invalid(error);
   if (files.reduce((sum, file) => sum + (file as File).size, 0) > maxBatchBytes)
     invalid('Keep reference photos under 24 MB total.');
-  return { batch, settings, files: files as File[] };
+  const credits = form.has('credits')
+    ? z.coerce.number().int().positive().parse(form.get('credits'))
+    : undefined;
+  return { batch, settings, files: files as File[], credits };
 }
 
-type Batch = { batch: string; settings: Settings; files: File[] };
+type Batch = { batch: string; settings: Settings; files: File[]; credits?: number };
 export type Runtime = {
   store: Library;
   client: Client;
@@ -64,6 +67,7 @@ export async function generate(runtime: Runtime, input: Batch, source: Job['keyS
   if (prior.length) return prior;
   const error = problem(settings, files.length);
   if (error) invalid(error);
+  store.verifyQuote(settings, input.credits);
   const refs: Buffer[] = [];
   for (const file of files) refs.push(await sanitizeReference(file));
   await review(settings, refs, client.fetch);

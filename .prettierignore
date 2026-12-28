@@ -8,3 +8,4 @@ package-lock.json
 next-env.d.ts
 AGENTS.md
 CLAUDE.md
+packages/saas/env.example

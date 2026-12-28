@@ -34,6 +34,7 @@ export default ts.config(
         console: 'readonly',
         Response: 'readonly',
         URL: 'readonly',
+        URLSearchParams: 'readonly',
         fetch: 'readonly',
         Buffer: 'readonly',
       },

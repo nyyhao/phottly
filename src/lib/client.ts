@@ -11,11 +11,12 @@ export class ApiError extends Error {
   }
 }
 
-async function api<T>(
+export async function api<T>(
   path: string,
   method = 'GET',
   body?: FormData | Record<string, unknown>,
   key?: string,
+  account?: string,
 ): Promise<T> {
   const form = body instanceof FormData;
   const response = await fetch('/api/' + path, {
@@ -25,6 +26,7 @@ async function api<T>(
     redirect: 'error',
     headers: {
       'X-Phottly': 'studio',
+      ...(account ? { 'X-Phottly-Account': account } : {}),
       ...(key ? { 'X-Provider-Key': key } : {}),
       ...(body && !form ? { 'Content-Type': 'application/json' } : {}),
     },
@@ -43,24 +45,40 @@ async function api<T>(
 export const getSession = () => api<Session>('session');
 export const unlock = (password: string) => api('session', 'POST', { password });
 export const lock = () => api('session', 'DELETE');
-export const getJobs = (before?: number) =>
-  api<{ jobs: Job[]; cursor: number | null }>('jobs' + (before ? '?before=' + before : ''));
-export const refreshJob = (job: Job, keys: TabKeys) =>
+export const getJobs = (before?: number, account?: string) =>
+  api<{ jobs: Job[]; cursor: number | null }>(
+    'jobs' + (before ? '?before=' + before : ''),
+    'GET',
+    undefined,
+    undefined,
+    account,
+  );
+export const refreshJob = (job: Job, keys: TabKeys, account?: string) =>
   api<Job>(
     'jobs/' + job.id,
     'POST',
     undefined,
     job.keySource === 'tab' ? keys[job.settings.provider] : undefined,
+    account,
   );
-export const setFavorite = (job: Job) => api<Job>('jobs/' + job.id, 'PATCH', { favorite: !job.favorite });
-export const deleteJob = (id: string) => api<void>('jobs/' + id, 'DELETE');
+export const setFavorite = (job: Job, account?: string) =>
+  api<Job>('jobs/' + job.id, 'PATCH', { favorite: !job.favorite }, undefined, account);
+export const deleteJob = (id: string, account?: string) =>
+  api<void>('jobs/' + id, 'DELETE', undefined, undefined, account);
 
-export function createBatch(settings: Settings, files: File[], key?: string) {
+export function createBatch(
+  settings: Settings,
+  files: File[],
+  key?: string,
+  account?: string,
+  credits?: number,
+) {
   const form = new FormData();
   form.set('batch', crypto.randomUUID());
   form.set('settings', JSON.stringify(settings));
+  if (credits !== undefined) form.set('credits', String(credits));
   files.forEach((file) => form.append('image', file, 'reference'));
-  return api<{ jobs: Job[] }>('jobs', 'POST', form, key);
+  return api<{ jobs: Job[] }>('jobs', 'POST', form, key, account);
 }
 
 export function message(error: unknown) {

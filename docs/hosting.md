@@ -1,13 +1,16 @@
 # Hosting Phottly
 
-Use one long-running Node.js process or one container with a persistent, local filesystem. The studio has one password and one shared library. Give access only to people who can share both the library and the generation budget.
+Use one long-running Node.js process or one container with a persistent, local filesystem. This page covers the default private studio with one password and one shared library. Give access only to people who can share both the library and the generation budget.
+
+For separate accounts, managed generation, credit packs and Stripe subscriptions, follow the [SaaS guide](saas.md). The storage, upload and reverse proxy limits here also apply to that mode.
 
 ## Environment
 
-Run `npm run setup` once to create `.env.local` or set the variables in your host’s secret manager. The [example environment](../.env.example) lists all supported names. Restart after changing settings.
+Run `npm run setup` once to create `.env.local` or set the variables in your host’s secret manager. The [example environment](../.env.example) lists the studio settings. Restart after changing settings.
 
 | Variable                 | Purpose                                                                                                                                  |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `PHOTTLY_MODE`           | Defaults to `studio`. Set `saas` only with the [account settings](saas.md).                                                              |
 | `PHOTTLY_ORIGIN`         | Exact browser origin, including any nonstandard port. Use HTTPS for remote access. The default local address is `http://127.0.0.1:3000`. |
 | `PHOTTLY_PASSWORD`       | A unique random password of 20 to 512 characters. Changing it invalidates existing sessions.                                             |
 | `PHOTTLY_DATA_DIR`       | Directory for database and media. Defaults to `.phottly` under the working directory or `/data` in Docker.                               |

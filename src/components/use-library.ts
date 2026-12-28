@@ -12,7 +12,12 @@ export function mergeJobs(current: Job[], incoming: Job[]) {
   return [...rows.values()].sort((a, b) => b.createdAt - a.createdAt || a.index - b.index);
 }
 
-export function useLibrary(keys: TabKeys, notice: (message: string) => void, reauth: () => void) {
+export function useLibrary(
+  keys: TabKeys,
+  notice: (message: string) => void,
+  reauth: () => void,
+  account?: string,
+) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [cursor, setCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -42,7 +47,7 @@ export function useLibrary(keys: TabKeys, notice: (message: string) => void, rea
       setLoading(true);
       setLoadError(false);
       try {
-        const data = await getJobs(before);
+        const data = await getJobs(before, account);
         merge(data.jobs);
         setCursor((old) => (!before && old && data.cursor ? Math.min(data.cursor, old) : data.cursor));
       } catch (error) {
@@ -52,7 +57,7 @@ export function useLibrary(keys: TabKeys, notice: (message: string) => void, rea
         setLoading(false);
       }
     },
-    [merge, report],
+    [merge, report, account],
   );
   useEffect(() => {
     void load();
@@ -76,7 +81,7 @@ export function useLibrary(keys: TabKeys, notice: (message: string) => void, rea
       await Promise.all(
         running.map(async (job) => {
           try {
-            const next = await refreshJob(job, keys);
+            const next = await refreshJob(job, keys, account);
             if (active) merge([next]);
           } catch (error) {
             if (!active) return;
@@ -96,18 +101,18 @@ export function useLibrary(keys: TabKeys, notice: (message: string) => void, rea
       active = false;
       clearTimeout(timer);
     };
-  }, [keys, merge, report]);
+  }, [keys, merge, report, account]);
 
   async function favorite(job: Job) {
     try {
-      merge([await setFavorite(job)]);
+      merge([await setFavorite(job, account)]);
     } catch (err) {
       report(err);
     }
   }
   async function remove(job: Job) {
     try {
-      await deleteJob(job.id);
+      await deleteJob(job.id, account);
       removed.current.add(job.id);
       setJobs((rows) => rows.filter((item) => item.id !== job.id));
       select((id) => (id === job.id ? null : id));

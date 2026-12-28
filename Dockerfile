@@ -4,8 +4,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 FROM base AS build
 COPY package.json package-lock.json ./
+COPY packages/saas/package.json ./packages/saas/
 RUN npm ci --no-fund --no-audit --ignore-scripts && npm cache clean --force
 COPY tsconfig.json next.config.ts ./
+COPY packages/saas/src ./packages/saas/src
 COPY public ./public
 COPY src ./src
 ENV PHOTTLY_STANDALONE=1

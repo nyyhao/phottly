@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { MEDIA_RETENTION_DAYS } from '../../src/config/media-retention';
 import { getCreationCreditCost } from '../../src/components/create/models';
 
 async function expectPlayableClip(page: Page) {
@@ -76,6 +77,11 @@ test('a new studio account can consent, create, and find its work in the library
     await generate.click();
     await expectPlayableClip(page);
     await page.goto('/app/assets');
+    await expect(
+      page.getByText(`Files expire after ${MEDIA_RETENTION_DAYS} days.`, { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByText(/studio administrators can view/i)).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
     await expect(page.getByRole('img', { name: /photo from/i }).first()).toBeVisible();
   });
   await test.step('Use the mobile picker with a synthetic reference', async () => {

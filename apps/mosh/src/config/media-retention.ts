@@ -1,0 +1,1 @@
+export const MEDIA_RETENTION_DAYS = 365;

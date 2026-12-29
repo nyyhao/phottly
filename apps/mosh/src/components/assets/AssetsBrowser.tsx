@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { MEDIA_RETENTION_DAYS } from '@/config/media-retention';
 import { RotateCw } from '@/components/mosh/icons';
 import { Button } from '@/components/mosh/button';
 import { EmptyState } from '@/components/mosh/empty-state';
@@ -256,11 +257,12 @@ export function AssetsBrowser() {
           <div className="mt-2 flex items-end gap-4">
             <h1 className="mosh-display text-[40px] leading-[0.9] text-mosh-fg sm:text-[56px]">Assets</h1>
             <p className="mosh-pen mb-1 -rotate-6 text-[16px] leading-none text-mosh-blush sm:mb-2 sm:text-[19px]">
-              only you can see these
+              keep a copy
             </p>
           </div>
           <p className="mt-3 max-w-[52ch] text-[13.5px] font-medium leading-relaxed text-mosh-muted">
-            Kept for 12 months.
+            Files expire after {MEDIA_RETENTION_DAYS} days. Studio administrators can view your uploads and
+            creations.
           </p>
         </header>
 

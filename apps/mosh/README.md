@@ -83,6 +83,8 @@ Review [plans](src/server/contexts/billing/domain/models/plan-catalog.ts), [pack
 
 Users supply their own references and prompts. This release omits the original photo library, preset packs, content modules, private word lists and hosted legal pages. Provide your own policies and user-facing disclosures. Update the [consent roster and version](src/contracts/consent.ts) when changing data recipients. Keep signed URLs, prompts and media out of shared logs.
 
+Uploaded and generated files expire after 365 days by default. Change the [retention period](src/config/media-retention.ts) before launch if you need a different lifetime. Changes apply to new files. Existing files retain the expiration dates recorded when they were saved. The worker handles expiry. Configure object storage and backup retention separately.
+
 To attach your own content checks, set `PHOTTLY_MODERATION_URL` to an HTTPS endpoint and optionally `PHOTTLY_MODERATION_KEY` for bearer authentication. The [adapter](src/server/contexts/moderation/infrastructure/policy.ts) posts a text or image object where a mode requests a check. Image requests carry a signed URL or Base64 data with a content type. Return `{"allow":true}` or `{"allow":false}`. Configured checks fail closed on timeouts and invalid replies. Review each mode’s [definition](src/modes) for which inputs and outputs it checks. Provider safeguards still apply. Leave optional Discord and Expo integration credentials empty unless you operate those services.
 
 ## Verify changes

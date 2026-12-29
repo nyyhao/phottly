@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark" data-ground="ink">
+    <html lang="en" className="dark" data-ground="ink" data-scroll-behavior="smooth">
       <body className="mosh-ground min-h-dvh bg-mosh-ink font-mosh-body antialiased">
         <IconProvider>{children}</IconProvider>
       </body>

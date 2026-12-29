@@ -1,0 +1,144 @@
+@keyframes mosh-heart-run {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.mosh-heart-run {
+  stroke-dasharray: 0.32 0.68;
+  animation: mosh-heart-run 1.15s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosh-heart-run {
+    animation-duration: 3.2s;
+  }
+}
+
+@keyframes mosh-draw-len {
+  from {
+    stroke-dashoffset: var(--mosh-len);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+[data-slot='doodle'][data-draw]:not([data-measured]) path {
+  stroke-opacity: 0;
+}
+[data-slot='doodle'][data-draw][data-measured] path {
+  stroke-dasharray: var(--mosh-len) var(--mosh-len);
+  stroke-dashoffset: 0;
+}
+[data-slot='doodle'][data-draw='armed'][data-measured] path {
+  stroke-dashoffset: var(--mosh-len);
+}
+[data-slot='doodle'][data-draw='on'][data-measured] path {
+  animation: mosh-draw-len var(--mosh-draw-duration, 650ms) var(--mosh-ease-out) both;
+}
+[data-slot='doodle'][data-draw='on'] path:nth-child(2) {
+  animation-delay: calc(var(--mosh-draw-duration, 650ms) * 0.55);
+}
+[data-slot='doodle'][data-draw='on'] path:nth-child(3) {
+  animation-delay: calc(var(--mosh-draw-duration, 650ms) * 0.9);
+}
+[data-slot='doodle'][data-draw][data-filled] path {
+  transition: fill-opacity 240ms ease-out calc(var(--mosh-draw-duration, 650ms) * 0.8);
+}
+[data-slot='doodle'][data-draw='armed'][data-filled] path {
+  fill-opacity: 0;
+}
+
+.mosh-hl {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+}
+.mosh-hl::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -0.08em;
+  right: -0.1em;
+  top: 0.12em;
+  bottom: 0.02em;
+  background: var(--mosh-mark-color, var(--mosh-hl));
+  border-radius: 0.12em 0.4em 0.18em 0.32em / 0.35em 0.14em 0.4em 0.2em;
+  transform: rotate(-1.2deg) skewX(-4deg);
+}
+.mosh-hl[data-draw='armed']::before {
+  clip-path: inset(0 100% 0 0);
+}
+.mosh-hl[data-draw='on']::before {
+  animation: mosh-swipe var(--mosh-draw-duration, 520ms) var(--mosh-ease-out) both;
+}
+
+.mosh-strike {
+  position: relative;
+  white-space: nowrap;
+}
+.mosh-strike::after {
+  content: '';
+  position: absolute;
+  left: -0.06em;
+  right: -0.06em;
+  top: 46%;
+  height: 0.13em;
+  background: var(--mosh-mark-color, var(--mosh-pen));
+  border-radius: 999px;
+  transform: rotate(-3deg);
+}
+.mosh-strike[data-draw='armed']::after {
+  clip-path: inset(0 100% 0 0);
+}
+.mosh-strike[data-draw='on']::after {
+  animation: mosh-swipe var(--mosh-draw-duration, 420ms) var(--mosh-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='doodle'][data-draw] path,
+  [data-slot='doodle'][data-draw][data-filled] path {
+    animation: none !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    stroke-opacity: 1 !important;
+    fill-opacity: 1 !important;
+    transition: none !important;
+  }
+  .mosh-hl[data-draw]::before,
+  .mosh-strike[data-draw]::after {
+    animation: none !important;
+    clip-path: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-slot='button'],
+  [data-slot='icon-button'],
+  [data-slot='field-button'],
+  [data-slot='badge'],
+  [data-slot='sticker'],
+  [data-slot='segmented'] button,
+  [data-slot='chip'],
+  [data-slot='kbd'] {
+    border: 1px solid ButtonText;
+  }
+  [data-slot='button'][aria-pressed='true'],
+  [data-slot='icon-button'][aria-pressed='true'],
+  [data-ground] [data-state='on'],
+  [data-ground] [data-state='checked'],
+  [data-ground] [aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  [data-ground] :focus-visible {
+    outline-color: Highlight !important;
+  }
+  [data-slot='doodle'] path,
+  .mosh-hl::before,
+  .mosh-strike::after {
+    forced-color-adjust: auto;
+  }
+}

@@ -1,0 +1,181 @@
+@utility mosh-ground {
+  background-color: var(--mosh-bg);
+  color: var(--mosh-fg);
+  font-family: var(--mosh-font-body);
+}
+
+@utility mosh-on-invert {
+  --mosh-fg: var(--mosh-on-invert-fg);
+  --mosh-muted: var(--mosh-on-invert-muted);
+  --mosh-faint: var(--mosh-on-invert-faint);
+  --mosh-line: var(--mosh-on-invert-line);
+  --mosh-line-strong: var(--mosh-on-invert-line-strong);
+  --mosh-accent-text: var(--mosh-on-invert-accent-text);
+  --mosh-invert: var(--mosh-on-invert-invert);
+  --mosh-invert-fg: var(--mosh-on-invert-invert-fg);
+  --mosh-brand: var(--mosh-on-invert-brand);
+  --mosh-brand-fg: var(--mosh-on-invert-brand-fg);
+}
+
+@utility mosh-display {
+  font-family: var(--mosh-font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+}
+
+@utility mosh-kicker {
+  font-family: var(--mosh-font-body);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility mosh-caps {
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+@utility mosh-pen {
+  font-family: var(--mosh-font-pen);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+@utility mosh-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility mosh-focus {
+  &:focus-visible {
+    outline: 3px solid var(--mosh-focus);
+    outline-offset: 3px;
+  }
+}
+
+@utility mosh-focus-inset {
+  &:focus-visible {
+    outline: 2px solid var(--mosh-focus);
+    outline-offset: -2px;
+  }
+}
+
+@utility mosh-press {
+  transition-property: translate, scale, rotate, background-color, color, box-shadow, opacity, outline-color;
+  transition-duration: var(--mosh-dur-press);
+  transition-timing-function: var(--mosh-ease-pop);
+  &:active:not(:disabled, [aria-disabled='true'], [data-disabled]) {
+    scale: 0.96;
+  }
+}
+
+@utility mosh-lift {
+  transition-property: translate, scale, rotate, background-color, color, box-shadow, opacity, outline-color;
+  transition-duration: var(--mosh-dur-press);
+  transition-timing-function: var(--mosh-ease-pop);
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true'], [data-disabled]) {
+      translate: 0 -2px;
+      rotate: -1.5deg;
+    }
+  }
+  &:active:not(:disabled, [aria-disabled='true'], [data-disabled]) {
+    translate: 0 1px;
+    rotate: 0deg;
+    scale: 0.98;
+  }
+}
+
+@utility mosh-rise {
+  transition-property: translate, scale, box-shadow;
+  transition-duration: var(--mosh-dur-state);
+  transition-timing-function: var(--mosh-ease-pop);
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -3px;
+      box-shadow: var(--mosh-shadow-glow);
+    }
+  }
+}
+
+@utility mosh-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mosh-line-strong) transparent;
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--mosh-line-strong);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--mosh-pink);
+    background-clip: padding-box;
+  }
+}
+
+@utility mosh-no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility mosh-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--mosh-fade, 24px),
+    black calc(100% - var(--mosh-fade, 24px)),
+    transparent
+  );
+}
+
+@utility mosh-checker {
+  background-color: var(--mosh-checker-a, var(--mosh-ink));
+  background-image: repeating-conic-gradient(
+    var(--mosh-checker-a, var(--mosh-ink)) 0% 25%,
+    var(--mosh-checker-b, var(--mosh-pink)) 0% 50%
+  );
+  background-size: var(--mosh-checker-size, 32px) var(--mosh-checker-size, 32px);
+}
+
+@utility mosh-shimmer {
+  overflow: hidden;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      105deg,
+      transparent 18%,
+      rgb(255 45 155 / 0.1) 42%,
+      rgb(255 92 176 / 0.2) 50%,
+      rgb(255 45 155 / 0.1) 58%,
+      transparent 82%
+    );
+    translate: -100% 0;
+    animation: mosh-shimmer 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+      translate: 0 0;
+      opacity: 0.5;
+    }
+  }
+}

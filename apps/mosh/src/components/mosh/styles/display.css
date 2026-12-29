@@ -1,0 +1,197 @@
+@keyframes mosh-tile-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 10px;
+  }
+}
+.mosh-tile-in {
+  animation: mosh-tile-in 460ms var(--mosh-ease-pop) backwards;
+  animation-delay: var(--mosh-tile-delay, 0ms);
+}
+
+.mosh-shimmer-calm::before {
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    color-mix(in oklab, var(--mosh-fg) 4%, transparent) 42%,
+    color-mix(in oklab, var(--mosh-fg) 9%, transparent) 50%,
+    color-mix(in oklab, var(--mosh-fg) 4%, transparent) 58%,
+    transparent 82%
+  );
+  animation-duration: 2.8s;
+}
+
+.mosh-ticket {
+  --mosh-notch: 11px;
+}
+.mosh-ticket-body {
+  mask-image:
+    radial-gradient(circle at 0 100%, transparent var(--mosh-notch), #000 calc(var(--mosh-notch) + 0.5px)),
+    radial-gradient(circle at 100% 100%, transparent var(--mosh-notch), #000 calc(var(--mosh-notch) + 0.5px));
+  mask-composite: intersect;
+}
+.mosh-ticket-stub {
+  mask-image:
+    radial-gradient(circle at 0 0, transparent var(--mosh-notch), #000 calc(var(--mosh-notch) + 0.5px)),
+    radial-gradient(circle at 100% 0, transparent var(--mosh-notch), #000 calc(var(--mosh-notch) + 0.5px));
+  mask-composite: intersect;
+}
+.mosh-ticket-stub::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: calc(var(--mosh-notch) + 8px);
+  right: calc(var(--mosh-notch) + 8px);
+  border-top: 2px dashed var(--mosh-line-strong);
+}
+
+@property --mosh-table-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --mosh-table-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --mosh-table-stuck {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes mosh-table-edges {
+  0% {
+    --mosh-table-fade-start: 0px;
+    --mosh-table-fade-end: 36px;
+  }
+  6% {
+    --mosh-table-fade-start: 36px;
+  }
+  94% {
+    --mosh-table-fade-end: 36px;
+  }
+  100% {
+    --mosh-table-fade-start: 36px;
+    --mosh-table-fade-end: 0px;
+  }
+}
+
+@keyframes mosh-table-edges-sticky {
+  0% {
+    --mosh-table-fade-end: 36px;
+    --mosh-table-stuck: 0;
+  }
+  4% {
+    --mosh-table-stuck: 1;
+  }
+  94% {
+    --mosh-table-fade-end: 36px;
+  }
+  100% {
+    --mosh-table-fade-end: 0px;
+    --mosh-table-stuck: 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .mosh-table-scroll {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--mosh-table-fade-start),
+      #000 calc(100% - var(--mosh-table-fade-end)),
+      transparent
+    );
+    animation: mosh-table-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+  .mosh-table-scroll[data-sticky-first] {
+    animation-name: mosh-table-edges-sticky;
+  }
+}
+.mosh-table-scroll[data-sticky-first] :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--mosh-bg);
+  background-image: linear-gradient(var(--mosh-table-paint), var(--mosh-table-paint));
+  box-shadow: calc(var(--mosh-table-stuck) * 12px) 0 14px -12px
+    color-mix(in oklab, var(--mosh-fg) 40%, transparent);
+}
+
+@keyframes mosh-accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes mosh-accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+.mosh-accordion-content[data-state='open'] {
+  animation: mosh-accordion-down var(--mosh-spring-soft-duration) var(--mosh-spring-soft);
+}
+.mosh-accordion-content[data-state='closed'] {
+  animation: mosh-accordion-up 200ms var(--mosh-ease-in);
+}
+
+@property --mosh-ring-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes mosh-ring-sweep {
+  to {
+    --mosh-ring-angle: 360deg;
+  }
+}
+
+.mosh-avatar-generating::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(
+    from var(--mosh-ring-angle),
+    transparent 0deg,
+    transparent 150deg,
+    var(--mosh-pink) 330deg,
+    var(--mosh-pink-hi) 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: mosh-ring-sweep 1.3s linear infinite;
+}
+.mosh-avatar-generating[data-slot='avatar'] {
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosh-tile-in,
+  .mosh-accordion-content[data-state] {
+    animation: none !important;
+  }
+  .mosh-avatar-generating::after {
+    animation: none;
+    background: none;
+    padding: 0;
+    mask: none;
+    border: 2px dashed var(--mosh-pink);
+  }
+}

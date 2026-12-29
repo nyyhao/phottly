@@ -1,0 +1,8 @@
+import { v7 as uuidv7 } from 'uuid';
+import type { Clock, IdGenerator } from '../application/ports';
+export const systemClock: Clock = {
+  now: () => new Date(),
+};
+export const uuidV7Generator: IdGenerator = {
+  newId: () => uuidv7(),
+};

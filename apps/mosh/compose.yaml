@@ -1,0 +1,68 @@
+name: phottly-mosh
+x-auth: &auth
+  image: supabase/gotrue:v2.200.0
+  depends_on:
+    database:
+      condition: service_healthy
+  ports:
+    - '127.0.0.1:45671:9999'
+  environment: &auth-env
+    PORT: '9999'
+    API_EXTERNAL_URL: 'http://127.0.0.1:45671'
+    GOTRUE_API_HOST: '0.0.0.0'
+    GOTRUE_API_PORT: '9999'
+    GOTRUE_DB_DRIVER: postgres
+    GOTRUE_DB_NAMESPACE: auth
+    GOTRUE_DB_DATABASE_URL: 'postgres://phottly:${POSTGRES_PASSWORD:?Run npm run setup}@database:5432/phottly?sslmode=disable&search_path=auth'
+    GOTRUE_SITE_URL: 'http://127.0.0.1:3100'
+    GOTRUE_JWT_SECRET: '${SUPABASE_JWT_SECRET:?Run npm run setup}'
+    GOTRUE_JWT_EXP: '3600'
+    GOTRUE_JWT_AUD: authenticated
+    GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+    GOTRUE_DISABLE_SIGNUP: 'false'
+    GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+    GOTRUE_MAILER_AUTOCONFIRM: 'true'
+    GOTRUE_PASSWORD_MIN_LENGTH: '10'
+    GOTRUE_RATE_LIMIT_EMAIL_SENT: '50'
+
+services:
+  database:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: phottly
+      POSTGRES_DB: phottly
+      POSTGRES_PASSWORD: '${POSTGRES_PASSWORD:?Run npm run setup}'
+    ports:
+      - '127.0.0.1:45670:5432'
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./local/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'phottly', '-d', 'phottly']
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  auth:
+    <<: *auth
+  test-auth:
+    <<: *auth
+    ports:
+      - '127.0.0.1:45673:9999'
+    environment:
+      <<: *auth-env
+      API_EXTERNAL_URL: 'http://127.0.0.1:45673'
+      GOTRUE_DB_DATABASE_URL: 'postgres://phottly:${POSTGRES_PASSWORD:?Run npm run setup}@database:5432/phottly_test?sslmode=disable&search_path=auth'
+      GOTRUE_JWT_SECRET: '${TEST_GOTRUE_JWT_SECRET:?Run npm run setup}'
+  storage:
+    image: ghcr.io/versity/versitygw:v1.12.0
+    environment:
+      ROOT_ACCESS_KEY: '${R2_ACCESS_KEY:?Run npm run setup}'
+      ROOT_SECRET_KEY: '${R2_SECRET_KEY:?Run npm run setup}'
+    command: ['--region', 'auto', '--port', ':7070', 'posix', '/data']
+    ports:
+      - '127.0.0.1:45672:7070'
+    volumes:
+      - storage:/data
+volumes:
+  database:
+  storage:

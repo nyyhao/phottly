@@ -1,0 +1,72 @@
+.mosh-tabs-scroller {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--mosh-tabs-fade-start, 0px),
+    #000 calc(100% - var(--mosh-tabs-fade-end, 0px)),
+    transparent
+  );
+}
+
+[data-slot='progress-indicator'][data-striped] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--mosh-primary) 0 10px,
+    color-mix(in oklab, var(--mosh-primary) 62%, var(--mosh-bg)) 10px 20px
+  );
+  background-size: 28.28px 28.28px;
+  animation: mosh-progress-stripes 900ms linear infinite;
+}
+@keyframes mosh-progress-stripes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 28.28px 0;
+  }
+}
+
+[data-slot='progress-indicator'][data-indeterminate] {
+  width: 38%;
+  animation: mosh-progress-slide 1.35s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes mosh-progress-slide {
+  from {
+    translate: -105% 0;
+  }
+  to {
+    translate: 270% 0;
+  }
+}
+
+[data-slot='skeleton']::before {
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    color-mix(in oklab, var(--mosh-accent-soft) 60%, transparent) 42%,
+    var(--mosh-accent-soft) 50%,
+    color-mix(in oklab, var(--mosh-accent-soft) 60%, transparent) 58%,
+    transparent 82%
+  );
+}
+[data-slot='skeleton'][data-calm]::before {
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    color-mix(in oklab, var(--mosh-fg) 4%, transparent) 42%,
+    color-mix(in oklab, var(--mosh-fg) 8%, transparent) 50%,
+    color-mix(in oklab, var(--mosh-fg) 4%, transparent) 58%,
+    transparent 82%
+  );
+  animation-duration: 2.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='progress-indicator'][data-striped] {
+    animation: none;
+  }
+
+  [data-slot='progress-indicator'][data-indeterminate] {
+    animation-duration: 3.6s;
+  }
+}

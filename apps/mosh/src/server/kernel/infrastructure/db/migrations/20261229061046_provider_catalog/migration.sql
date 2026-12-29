@@ -1,0 +1,3 @@
+ALTER TYPE "generation"."provider" ADD VALUE 'fal';--> statement-breakpoint
+ALTER TYPE "generation"."provider" ADD VALUE 'wavespeed';--> statement-breakpoint
+ALTER TABLE "generation"."runs" DROP CONSTRAINT "runs_render_model_known", ADD CONSTRAINT "runs_render_model_known" CHECK ("render_model" in ('nano-banana-2', 'nano-banana-2-lite', 'nano-banana-pro', 'gpt-image-2', 'seedream-5-pro', 'gpt-image-2-5-flare', 'gpt-image-2-5-sunburst', 'nano-banana-3', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'kling-3-0-video', 'seedance-2', 'seedance-2-fast', 'seedance-2-5', 'seedance-2-6', 'seedance-2-6-flash', 'grok-imagine-1-5', 'z-image'));

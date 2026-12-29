@@ -1,0 +1,162 @@
+@theme {
+  --animate-mosh-spin: mosh-spin 0.8s linear infinite;
+  --animate-mosh-pop-in: mosh-pop-in 420ms var(--mosh-ease-pop) backwards;
+  --animate-mosh-rise-in: mosh-rise-in 520ms var(--mosh-ease-out) backwards;
+  --animate-mosh-fade-in: mosh-fade-in 220ms ease-out backwards;
+  --animate-mosh-wobble: mosh-wobble 2.6s steps(3, end) infinite;
+  --animate-mosh-shake: mosh-shake 420ms var(--mosh-ease-out);
+  --animate-mosh-pulse: mosh-pulse 1.2s ease-in-out infinite;
+  --animate-mosh-beat: mosh-beat 1.4s var(--mosh-ease-out) infinite;
+  --animate-mosh-marquee: mosh-marquee var(--mosh-marquee-duration, 40s) linear infinite;
+  --animate-mosh-marquee-y: mosh-marquee-y var(--mosh-marquee-duration, 40s) linear infinite;
+
+  @keyframes mosh-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes mosh-pop-in {
+    from {
+      opacity: 0;
+      scale: 0.9;
+      rotate: calc(var(--mosh-rot, 0deg) - 3deg);
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: var(--mosh-rot, 0deg);
+    }
+  }
+  @keyframes mosh-rise-in {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes mosh-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes mosh-wobble {
+    0%,
+    100% {
+      rotate: calc(var(--mosh-rot, 0deg) - 3deg);
+    }
+    50% {
+      rotate: calc(var(--mosh-rot, 0deg) + 3deg);
+    }
+  }
+  @keyframes mosh-shake {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    18% {
+      translate: -7px 0;
+    }
+    36% {
+      translate: 6px 0;
+    }
+    54% {
+      translate: -4px 0;
+    }
+    72% {
+      translate: 2px 0;
+    }
+  }
+  @keyframes mosh-pulse {
+    0%,
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+    50% {
+      scale: 0.6;
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes mosh-beat {
+    0%,
+    40%,
+    100% {
+      scale: 1;
+    }
+    12% {
+      scale: 1.14;
+    }
+    24% {
+      scale: 0.98;
+    }
+    32% {
+      scale: 1.08;
+    }
+  }
+  @keyframes mosh-marquee {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: -50% 0;
+    }
+  }
+  @keyframes mosh-marquee-y {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 -50%;
+    }
+  }
+}
+
+@keyframes mosh-shimmer {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes mosh-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mosh-swipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mosh-dur-press: 1ms;
+    --mosh-dur-state: 1ms;
+    --mosh-dur-enter: 1ms;
+    --mosh-dur-exit: 1ms;
+  }
+  [class*='animate-mosh-']:not(.animate-mosh-spin) {
+    animation: none !important;
+  }
+  .animate-mosh-spin {
+    animation-duration: 2.4s;
+  }
+}

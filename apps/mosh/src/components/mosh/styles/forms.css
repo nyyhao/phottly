@@ -1,0 +1,104 @@
+@keyframes mosh-forms-float-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 var(--mosh-float-from, -6px);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+.mosh-select-content[data-state='open'] {
+  animation: mosh-forms-float-in 220ms var(--mosh-ease-pop) backwards;
+}
+.mosh-select-content[data-side='top'] {
+  --mosh-float-from: 6px;
+}
+
+[data-slot='checkbox'] .mosh-checkbox-check,
+[data-slot='checkbox'] .mosh-checkbox-dash {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 120ms var(--mosh-ease-in);
+}
+[data-slot='checkbox'][data-state='checked'] .mosh-checkbox-check,
+[data-slot='checkbox'][data-state='indeterminate'] .mosh-checkbox-dash {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 260ms var(--mosh-ease-out) 40ms;
+}
+@keyframes mosh-forms-check-pop {
+  0% {
+    scale: 0.82;
+  }
+  55% {
+    scale: 1.08;
+  }
+  100% {
+    scale: 1;
+  }
+}
+[data-slot='checkbox'][data-state='checked'],
+[data-slot='checkbox'][data-state='indeterminate'] {
+  animation: mosh-forms-check-pop 300ms var(--mosh-ease-out);
+}
+
+.mosh-dropzone-dashes {
+  stroke-dasharray: 9 7;
+  stroke-linecap: round;
+}
+@keyframes mosh-forms-march {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+@keyframes mosh-forms-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+[data-slot='dropzone'][data-state='dragging'] .mosh-dropzone-dashes {
+  stroke-width: 2.5px;
+  animation: mosh-forms-march 700ms linear infinite;
+}
+[data-slot='dropzone'][data-state='dragging'] .mosh-dropzone-icon {
+  animation: mosh-forms-bob 900ms var(--mosh-ease-out) infinite;
+}
+
+@keyframes mosh-forms-tick-up {
+  from {
+    opacity: 0;
+    translate: 0 55%;
+  }
+}
+@keyframes mosh-forms-tick-down {
+  from {
+    opacity: 0;
+    translate: 0 -55%;
+  }
+}
+.mosh-stepper-tick[data-direction='up'] {
+  animation: mosh-forms-tick-up 220ms var(--mosh-ease-pop);
+}
+.mosh-stepper-tick[data-direction='down'] {
+  animation: mosh-forms-tick-down 220ms var(--mosh-ease-pop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosh-select-content[data-state='open'],
+  [data-slot='checkbox'][data-state],
+  [data-slot='dropzone'] .mosh-dropzone-dashes,
+  [data-slot='dropzone'] .mosh-dropzone-icon,
+  .mosh-stepper-tick[data-direction] {
+    animation: none !important;
+  }
+  [data-slot='checkbox'] .mosh-checkbox-check,
+  [data-slot='checkbox'] .mosh-checkbox-dash {
+    transition: none !important;
+  }
+}

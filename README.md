@@ -1,5 +1,27 @@
 # Phottly
 
+We’ve just open-sourced Phottly, one of our older projects and a battle-tested web and iOS app, under the [MIT license](LICENSE). This repository contains the web studios, backend, and original [Mosh UI](https://github.com/nyyhao/mosh-ui) library. The native iOS client is outside this release.
+
+![The original Mosh studio with the pink and black interface and an illustrated photoshoot](docs/full-studio.webp)
+
+## Choose a studio
+
+| Start here                             | What you get                                                                                                                           | Setup                                                                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [Full Mosh SaaS](apps/mosh)            | Original studio, reusable subjects, batch generation, visual workflows, accounts, Stripe, credits, admin tools, and background workers | [Local preview](apps/mosh#run-a-local-preview) with PostgreSQL, GoTrue, and S3-compatible storage. No API keys required. |
+| [Personal studio](#run-locally)        | A lightweight workspace with all six creation modes, a private library, and three themes                                               | Run the project at the repository root with Node.js. Bring a provider key for generation.                                |
+| [Optional SaaS package](packages/saas) | Add passwordless accounts, subscriptions, credit packs, and an admin dashboard to the lightweight studio                               | [Enable SaaS](#optional-paid-saas) at the root. Uses SQLite and Stripe.                                                  |
+
+The full app has its own dependencies, environment, database, and [deployment guide](apps/mosh#host-the-full-app). The root commands below run the lightweight studio.
+
+### Inside the full app
+
+Start with a prompt, bring a reference into a photoshoot, or connect tools on a [workflow canvas](docs/workflow.webp). See all six modes on [desktop](docs/full-modes.webp) or [mobile](docs/full-mobile.webp), or open the [studio home screen](docs/full-home.webp). These previews use a test account and synthetic artwork.
+
+The original pink-and-black component library lives in [apps/mosh/src/components/mosh](apps/mosh/src/components/mosh). Explore its 58 component pages, interactive examples, and installation guide in the standalone [Mosh UI repo](https://github.com/nyyhao/mosh-ui).
+
+## Lightweight studio
+
 A self-hosted AI photo and video studio. Choose a provider, write a prompt or bring a photo, then edit, remix, or animate the result in the same workspace.
 
 ![Phottly Studio with the six creation modes, prompt editor, model selector and canvas](docs/studio.webp)

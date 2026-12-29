@@ -7,6 +7,7 @@ export default ts.config(
   {
     ignores: [
       '.next/**',
+      'apps/mosh/**',
       'node_modules/**',
       'next-env.d.ts',
       'coverage/**',

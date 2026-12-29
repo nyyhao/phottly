@@ -1,0 +1,256 @@
+@keyframes mosh-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mosh-scrim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.mosh-scrim[data-state='open'] {
+  animation: mosh-scrim-in 220ms ease-out;
+}
+.mosh-scrim[data-state='closed'] {
+  animation: mosh-scrim-out 160ms ease-in forwards;
+}
+
+@keyframes mosh-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes mosh-dialog-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes mosh-sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes mosh-sheet-down {
+  from {
+    translate: 0 var(--mosh-drag-y, 0px);
+  }
+  to {
+    translate: 0 100%;
+  }
+}
+.mosh-dialog {
+  translate: 0 var(--mosh-drag-y, 0px);
+}
+.mosh-dialog[data-state='open'] {
+  animation: mosh-dialog-in var(--mosh-spring-pop-duration) var(--mosh-spring-pop) backwards;
+}
+.mosh-dialog[data-state='closed'] {
+  animation: mosh-dialog-out 160ms var(--mosh-ease-in) forwards;
+}
+@media (max-width: 639.98px) {
+  .mosh-dialog[data-state='open'] {
+    animation: mosh-sheet-up 460ms var(--mosh-ease-out) backwards;
+  }
+  .mosh-dialog[data-state='closed'] {
+    animation: mosh-sheet-down 240ms var(--mosh-ease-in) forwards;
+  }
+}
+
+.mosh-dialog-body::before,
+.mosh-dialog-body::after {
+  content: '';
+  display: block;
+  position: sticky;
+  z-index: 1;
+  height: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--mosh-ease-out);
+}
+.mosh-dialog-body::before {
+  top: 0;
+  margin-bottom: -24px;
+  background: linear-gradient(to bottom, var(--mosh-bg) 15%, transparent);
+}
+.mosh-dialog-body::after {
+  bottom: 0;
+  margin-top: -24px;
+  background: linear-gradient(to top, var(--mosh-bg) 15%, transparent);
+}
+.mosh-dialog-body[data-edge-top]::before,
+.mosh-dialog-body[data-edge-bottom]::after {
+  opacity: 1;
+}
+
+@keyframes mosh-sheet-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes mosh-sheet-out-right {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes mosh-sheet-in-left {
+  from {
+    translate: -100% 0;
+  }
+}
+@keyframes mosh-sheet-out-left {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes mosh-sheet-in-top {
+  from {
+    translate: 0 -100%;
+  }
+}
+@keyframes mosh-sheet-out-top {
+  to {
+    translate: 0 -100%;
+  }
+}
+.mosh-sheet[data-side='bottom'] {
+  translate: 0 var(--mosh-drag-y, 0px);
+}
+.mosh-sheet[data-side='right'][data-state='open'] {
+  animation: mosh-sheet-in-right 420ms var(--mosh-ease-out) backwards;
+}
+.mosh-sheet[data-side='right'][data-state='closed'] {
+  animation: mosh-sheet-out-right 220ms var(--mosh-ease-in) forwards;
+}
+.mosh-sheet[data-side='left'][data-state='open'] {
+  animation: mosh-sheet-in-left 420ms var(--mosh-ease-out) backwards;
+}
+.mosh-sheet[data-side='left'][data-state='closed'] {
+  animation: mosh-sheet-out-left 220ms var(--mosh-ease-in) forwards;
+}
+.mosh-sheet[data-side='top'][data-state='open'] {
+  animation: mosh-sheet-in-top 420ms var(--mosh-ease-out) backwards;
+}
+.mosh-sheet[data-side='top'][data-state='closed'] {
+  animation: mosh-sheet-out-top 220ms var(--mosh-ease-in) forwards;
+}
+.mosh-sheet[data-side='bottom'][data-state='open'] {
+  animation: mosh-sheet-up 460ms var(--mosh-ease-out) backwards;
+}
+.mosh-sheet[data-side='bottom'][data-state='closed'] {
+  animation: mosh-sheet-down 240ms var(--mosh-ease-in) forwards;
+}
+
+[data-dragging='true'] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes mosh-float-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: var(--mosh-float-x, 0px) var(--mosh-float-y, 0px);
+  }
+}
+@keyframes mosh-float-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.mosh-float[data-side='top'] {
+  --mosh-float-y: 6px;
+}
+.mosh-float[data-side='bottom'] {
+  --mosh-float-y: -6px;
+}
+.mosh-float[data-side='left'] {
+  --mosh-float-x: 6px;
+}
+.mosh-float[data-side='right'] {
+  --mosh-float-x: -6px;
+}
+.mosh-float[data-state='open'] {
+  animation: mosh-float-in 240ms var(--mosh-ease-pop) backwards;
+}
+.mosh-float[data-state='closed'] {
+  animation: mosh-float-out 120ms var(--mosh-ease-in) forwards;
+}
+
+@keyframes mosh-tip-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: var(--mosh-float-x, 0px) var(--mosh-float-y, 0px);
+  }
+}
+.mosh-tip[data-side='top'] {
+  --mosh-float-y: 4px;
+}
+.mosh-tip[data-side='bottom'] {
+  --mosh-float-y: -4px;
+}
+.mosh-tip[data-side='left'] {
+  --mosh-float-x: 4px;
+}
+.mosh-tip[data-side='right'] {
+  --mosh-float-x: -4px;
+}
+.mosh-tip[data-state='delayed-open'],
+.mosh-tip[data-state='instant-open'] {
+  animation: mosh-tip-in 160ms var(--mosh-ease-out) backwards;
+}
+.mosh-tip[data-state='closed'] {
+  animation: mosh-float-out 100ms ease-in forwards;
+}
+
+@keyframes mosh-command-in {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+    scale: 0.97;
+  }
+}
+.mosh-command[data-state='open'] {
+  animation: mosh-command-in 280ms var(--mosh-ease-pop) backwards;
+}
+.mosh-command[data-state='closed'] {
+  animation: mosh-float-out 140ms var(--mosh-ease-in) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosh-dialog[data-state='open'],
+  .mosh-sheet[data-state='open'],
+  .mosh-float[data-state='open'],
+  .mosh-tip[data-state='delayed-open'],
+  .mosh-tip[data-state='instant-open'],
+  .mosh-command[data-state='open'] {
+    animation: mosh-scrim-in 140ms ease-out;
+  }
+  .mosh-dialog[data-state='closed'],
+  .mosh-sheet[data-state='closed'],
+  .mosh-float[data-state='closed'],
+  .mosh-tip[data-state='closed'],
+  .mosh-command[data-state='closed'] {
+    animation: mosh-scrim-out 120ms ease-in forwards;
+  }
+}

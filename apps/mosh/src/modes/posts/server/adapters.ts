@@ -1,0 +1,18 @@
+import { definition as posts } from '../definition';
+import { createLanePlanner } from '@/server/contexts/generation/infrastructure/modes/lane/lane-planner';
+import { createLaneRenderer } from '@/server/contexts/generation/infrastructure/modes/lane/lane-renderer';
+import type {
+  ModeAdapterDeps,
+  ModeAdapterPair,
+} from '@/server/contexts/generation/infrastructure/modes/mode-adapter-deps';
+import { postsLaneMode } from './lane-mode';
+export function createAdapters(deps: ModeAdapterDeps): ModeAdapterPair {
+  return {
+    planner: createLanePlanner(posts, postsLaneMode, { textModels: deps.textModels }),
+    renderer: createLaneRenderer(posts, postsLaneMode, {
+      imageModels: deps.imageModels,
+      download: deps.download,
+      isFinalDownloadFailure: deps.isFinalDownloadFailure,
+    }),
+  };
+}

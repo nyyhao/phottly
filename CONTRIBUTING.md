@@ -2,7 +2,13 @@
 
 Use Node.js 24 LTS. Install dependencies with `npm ci --ignore-scripts`. The development server starts on [127.0.0.1:3000](http://127.0.0.1:3000) with `npm run dev`.
 
-## Check a change
+## Work on the full Mosh app
+
+The root commands cover the lightweight studio and optional SaaS package. The [full Mosh app](apps/mosh) has an independent lockfile, TypeScript configuration, and test suite. For changes there, run `npm ci --ignore-scripts`, `npm run format:check`, `npm run check` and `npm run build` from `apps/mosh`. For auth, worker, storage, billing or interface changes, also run the [service and browser tests](apps/mosh#verify-changes).
+
+The embedded [Mosh components](apps/mosh/src/components/mosh) also ship in [Mosh UI](https://github.com/nyyhao/mosh-ui). Keep component behavior, examples and tests consistent when updating both copies.
+
+## Check a lightweight studio change
 
 ```sh
 npm run format

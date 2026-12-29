@@ -9,3 +9,4 @@ next-env.d.ts
 AGENTS.md
 CLAUDE.md
 packages/saas/env.example
+apps/mosh

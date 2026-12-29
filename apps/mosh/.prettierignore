@@ -1,0 +1,10 @@
+node_modules
+.next
+next-env.d.ts
+package-lock.json
+src/modes/_registry
+src/server/kernel/infrastructure/db/migrations
+playwright-report
+test-results
+coverage
+.local

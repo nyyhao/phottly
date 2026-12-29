@@ -1,0 +1,329 @@
+@keyframes mosh-marquee-x {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -50% 0;
+  }
+}
+@keyframes mosh-marquee-y {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -50%;
+  }
+}
+.mosh-marquee {
+  position: relative;
+}
+
+.mosh-marquee[data-pause-placement='end'] {
+  display: flex;
+  align-items: stretch;
+}
+.mosh-marquee[data-pause-placement='end'] > .mosh-marquee-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mosh-marquee-viewport {
+  height: 100%;
+  overflow: hidden;
+}
+.mosh-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mosh-marquee-x var(--mosh-marquee-duration, 40s) linear infinite;
+}
+.mosh-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--mosh-marquee-gap, 16px);
+  padding-inline-end: var(--mosh-marquee-gap, 16px);
+}
+.mosh-marquee[data-axis='y'] .mosh-marquee-track {
+  flex-direction: column;
+  width: 100%;
+  height: max-content;
+  animation-name: mosh-marquee-y;
+}
+.mosh-marquee[data-axis='y'] .mosh-marquee-group {
+  flex-direction: column;
+  padding-inline-end: 0;
+  padding-block-end: var(--mosh-marquee-gap, 16px);
+}
+.mosh-marquee[data-reverse] .mosh-marquee-track {
+  animation-direction: reverse;
+}
+.mosh-marquee[data-pause-on-hover]:hover .mosh-marquee-track,
+.mosh-marquee-viewport:focus-within .mosh-marquee-track,
+.mosh-marquee[data-paused] .mosh-marquee-track,
+.mosh-marquee[data-offscreen] .mosh-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosh-marquee-track {
+    animation: none;
+  }
+  .mosh-marquee[data-axis='x'] .mosh-marquee-viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .mosh-marquee[data-axis='y'] .mosh-marquee-viewport {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
+  .mosh-marquee-group[data-clone] {
+    display: none;
+  }
+  .mosh-marquee-pause {
+    display: none;
+  }
+}
+
+@keyframes mosh-reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+@keyframes mosh-reveal-pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    rotate: -3deg;
+  }
+}
+@keyframes mosh-reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mosh-reveal-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+    translate: -16px 0;
+  }
+}
+.mosh-reveal[data-variant='pop'],
+.mosh-reveal-stagger[data-variant='pop'] {
+  --mosh-reveal-name: mosh-reveal-pop;
+}
+.mosh-reveal[data-variant='fade'],
+.mosh-reveal-stagger[data-variant='fade'] {
+  --mosh-reveal-name: mosh-reveal-fade;
+}
+.mosh-reveal[data-variant='wipe'],
+.mosh-reveal-stagger[data-variant='wipe'] {
+  --mosh-reveal-name: mosh-reveal-wipe;
+}
+.mosh-reveal-stagger > :nth-child(2) {
+  --mosh-reveal-i: 1;
+}
+.mosh-reveal-stagger > :nth-child(3) {
+  --mosh-reveal-i: 2;
+}
+.mosh-reveal-stagger > :nth-child(4) {
+  --mosh-reveal-i: 3;
+}
+.mosh-reveal-stagger > :nth-child(5) {
+  --mosh-reveal-i: 4;
+}
+.mosh-reveal-stagger > :nth-child(n + 6) {
+  --mosh-reveal-i: 5;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mosh-reveal[data-when='scroll'],
+    .mosh-reveal-stagger[data-when='scroll'] > * {
+      animation: var(--mosh-reveal-name, mosh-reveal-rise) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry
+        calc(var(--mosh-reveal-offset, 0px) + var(--mosh-reveal-i, 0) * var(--mosh-reveal-step, 44px)) entry
+        calc(
+          var(--mosh-reveal-offset, 0px) + var(--mosh-reveal-distance, 220px) + var(--mosh-reveal-i, 0) *
+            var(--mosh-reveal-step, 44px)
+        );
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mosh-reveal[data-when='mount'],
+  .mosh-reveal-stagger[data-when='mount'] > * {
+    animation: var(--mosh-reveal-name, mosh-reveal-rise) 560ms var(--mosh-ease-out) backwards;
+    animation-delay: calc(
+      var(--mosh-reveal-delay, 0ms) + var(--mosh-reveal-i, 0) * var(--mosh-reveal-stagger-ms, 80ms)
+    );
+  }
+  .mosh-reveal[data-when='mount'][data-variant='pop'],
+  .mosh-reveal-stagger[data-when='mount'][data-variant='pop'] > * {
+    animation-timing-function: var(--mosh-ease-pop);
+    animation-duration: 480ms;
+  }
+}
+
+@property --mosh-wave-amp {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@keyframes mosh-wave-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes mosh-wave-settle {
+  from {
+    --mosh-wave-amp: 1.3;
+  }
+  to {
+    --mosh-wave-amp: 0.75;
+  }
+}
+.mosh-wave {
+  position: absolute;
+  inset-inline: 0;
+
+  top: 4px;
+  z-index: 5;
+  height: var(--mosh-wave-h, clamp(48px, 6vw, 104px));
+  overflow: hidden;
+  pointer-events: none;
+  translate: 0 -100%;
+  transform-origin: 50% 100%;
+}
+.mosh-wave-layer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+}
+.mosh-wave[data-drift] .mosh-wave-front {
+  animation: mosh-wave-drift 34s linear infinite;
+  animation-delay: var(--mosh-wave-delay, 0s);
+}
+.mosh-wave[data-drift] .mosh-wave-back {
+  animation: mosh-wave-drift 55s linear infinite reverse;
+  animation-delay: calc(var(--mosh-wave-delay, 0s) * 1.7);
+}
+.mosh-wave[data-swell] {
+  scale: 1 calc(var(--mosh-wave-amp, 1) * (1 + var(--scroll-velocity, 0) * 0.3));
+  will-change: scale;
+}
+.mosh-wave[data-swell] .mosh-wave-back {
+  translate: 0 calc((var(--mosh-wave-amp, 1) - 1) * -24%);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mosh-wave[data-swell] {
+      animation: mosh-wave-settle linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosh-wave .mosh-wave-layer {
+    animation: none !important;
+  }
+  .mosh-wave[data-swell] {
+    scale: none;
+  }
+}
+
+@keyframes mosh-checker-slide {
+  to {
+    translate: calc(var(--mosh-checker-tile) * -1) 0;
+  }
+}
+.mosh-checker-band {
+  position: relative;
+  overflow: hidden;
+}
+.mosh-checker-band::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: calc(var(--mosh-checker-tile) * -1);
+  background-color: var(--mosh-checker-a);
+  background-image: repeating-conic-gradient(var(--mosh-checker-a) 0% 25%, var(--mosh-checker-b) 0% 50%);
+  background-size: var(--mosh-checker-tile) var(--mosh-checker-tile);
+}
+.mosh-checker-band[data-animate]::before {
+  animation: mosh-checker-slide var(--mosh-checker-duration, 1.6s) linear infinite;
+}
+.mosh-checker-band[data-reverse]::before {
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosh-checker-band::before {
+    animation: none !important;
+  }
+}
+
+.mosh-ticker-col {
+  position: relative;
+  display: block;
+  height: var(--mosh-ticker-lh);
+  overflow: hidden;
+}
+.mosh-ticker-strip {
+  display: block;
+  translate: 0 calc(var(--mosh-ticker-p, 10) * var(--mosh-ticker-lh) * -1);
+  transition: translate var(--mosh-ticker-duration, 900ms) var(--mosh-spring-soft);
+}
+.mosh-ticker-strip > span,
+.mosh-ticker-char {
+  display: block;
+  height: var(--mosh-ticker-lh);
+  line-height: var(--mosh-ticker-lh);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosh-ticker-strip {
+    transition: none;
+  }
+}
+
+.mosh-rail-viewport {
+  --mosh-rail-fade: 40px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--mosh-rail-fade),
+    #000 calc(100% - var(--mosh-rail-fade)),
+    transparent
+  );
+}
+.mosh-rail-viewport::-webkit-scrollbar {
+  display: none;
+}
+.mosh-rail-viewport[data-at-start] {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--mosh-rail-fade)), transparent);
+}
+.mosh-rail-viewport[data-at-end] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--mosh-rail-fade));
+}
+.mosh-rail-viewport[data-at-start][data-at-end],
+.mosh-rail-viewport[data-fade='off'] {
+  mask-image: none;
+}
+.mosh-rail-viewport > * {
+  scroll-snap-align: start;
+}
+.mosh-rail-viewport[data-snap='center'] > * {
+  scroll-snap-align: center;
+}
+
+.mosh-rail:has(.mosh-rail-viewport:focus-visible) {
+  outline: 3px solid var(--mosh-focus);
+  outline-offset: 6px;
+  border-radius: 18px;
+}

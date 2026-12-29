@@ -1,0 +1,5 @@
+CREATE ROLE postgres NOLOGIN;
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE DATABASE phottly_test;
+\connect phottly_test
+CREATE SCHEMA IF NOT EXISTS auth;

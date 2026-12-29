@@ -1,0 +1,67 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d96ff24a-a1d8-45b9-a1f9-4a332ed76824",
+  "prevIds": [
+    "7e33e27f-abb2-4cb3-a37d-d12d769de84c"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "generation",
+        "provider"
+      ],
+      "writes": [
+        "s|enum|generation.provider"
+      ],
+      "reads": [
+        "n|sch|generation"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "generation",
+        "runs"
+      ],
+      "writes": [
+        "s|ck|generation.runs.runs_render_model_known"
+      ],
+      "reads": [
+        "n|tbl|generation.runs",
+        "n|sch|generation",
+        "n|col|generation.runs.render_model",
+        "e|col|generation.runs.render_model"
+      ],
+      "sqlHash": "5a51f105fd01f3c1"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"generation\",\"provider\"]",
+      "set": {
+        "values": [
+          "poyo",
+          "kie",
+          "replicate",
+          "deepseek",
+          "openai",
+          "fal",
+          "wavespeed"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"generation\",\"runs\",\"runs_render_model_known\"]",
+      "set": {
+        "value": "\"render_model\" in ('nano-banana-2', 'nano-banana-2-lite', 'nano-banana-pro', 'gpt-image-2', 'seedream-5-pro', 'gpt-image-2-5-flare', 'gpt-image-2-5-sunburst', 'nano-banana-3', 'gpt-image-2-6-flare', 'gpt-image-2-6-sunburst', 'kling-3-0-video', 'seedance-2', 'seedance-2-fast', 'seedance-2-5', 'seedance-2-6', 'seedance-2-6-flash', 'grok-imagine-1-5', 'z-image')"
+      }
+    }
+  ]
+}
